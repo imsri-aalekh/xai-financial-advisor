@@ -1,0 +1,685 @@
+"""
+Streamlit Advisor Dashboard
+============================
+Interactive web application for the XAI Financial Advisor.
+Provides a professional advisor-facing interface with:
+1. Client intake form
+2. Agent reasoning trace viewer
+3. Financial plan summary
+4. SHAP explainability visualizations
+5. Portfolio allocation charts
+
+Usage:
+    streamlit run src/app/streamlit_app.py
+"""
+
+import streamlit as st
+import plotly.graph_objects as go
+import plotly.express as px
+import json
+import sys
+import os
+
+# Add project root to path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
+
+from src.agent.graph import run_agent
+from src.xai.shap_explainer import compute_risk_shap_values
+from src.xai.counterfactual_explainer import generate_counterfactuals
+from src.config import SYNTHETIC_DATA_DIR, ASSET_PARAMS
+
+
+# ─── Page Configuration ──────────────────────────────────────────────────────
+st.set_page_config(
+    page_title="XAI Financial Advisor",
+    page_icon="🧠",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+# ─── Custom CSS ───────────────────────────────────────────────────────────────
+st.markdown("""
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    .stApp {
+        font-family: 'Inter', sans-serif;
+    }
+
+    .main-header {
+        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+        padding: 2rem 2.5rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        color: white;
+    }
+    .main-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+        background: linear-gradient(90deg, #00d2ff, #7b2ff7);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .main-header p {
+        color: #a0a0c0;
+        margin-top: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .metric-card {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        padding: 1.25rem;
+        border-radius: 12px;
+        border: 1px solid #2a2a4a;
+        text-align: center;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .metric-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(123, 47, 247, 0.15);
+    }
+    .metric-card .label {
+        color: #8888aa;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 0.25rem;
+    }
+    .metric-card .value {
+        color: #e0e0ff;
+        font-size: 1.6rem;
+        font-weight: 700;
+    }
+    .metric-card .sub {
+        color: #6666aa;
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+    }
+
+    .reasoning-step {
+        background: #0d1117;
+        border-left: 3px solid #7b2ff7;
+        padding: 1rem 1.25rem;
+        margin-bottom: 0.75rem;
+        border-radius: 0 8px 8px 0;
+        font-size: 0.9rem;
+    }
+    .reasoning-step .step-header {
+        color: #7b2ff7;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .reasoning-step .thought { color: #58a6ff; }
+    .reasoning-step .action { color: #f0883e; }
+    .reasoning-step .observation { color: #3fb950; }
+
+    .plan-rating-strong { color: #3fb950; font-size: 1.5rem; font-weight: 700; }
+    .plan-rating-moderate { color: #f0883e; font-size: 1.5rem; font-weight: 700; }
+    .plan-rating-risk { color: #f85149; font-size: 1.5rem; font-weight: 700; }
+
+    .recommendation-item {
+        background: #161b22;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+        border: 1px solid #21262d;
+        font-size: 0.9rem;
+    }
+
+    .cf-card {
+        background: linear-gradient(135deg, #0d1f1d 0%, #0d1117 100%);
+        border: 1px solid #238636;
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 0.75rem;
+    }
+    .cf-card.at-risk {
+        border-color: #f85149;
+        background: linear-gradient(135deg, #1f0d0d 0%, #0d1117 100%);
+    }
+    .cf-card .cf-label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #3fb950;
+        font-weight: 600;
+    }
+    .cf-card .cf-change {
+        font-size: 1.1rem;
+        color: #e0e0ff;
+        font-weight: 600;
+        margin: 0.3rem 0;
+    }
+    .cf-card .cf-impact {
+        font-size: 0.85rem;
+        color: #8888aa;
+    }
+
+    .graph-node {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: #1a1a3e;
+        border: 2px solid #7b2ff7;
+        border-radius: 10px;
+        padding: 0.5rem 0.9rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #e0e0ff;
+    }
+    .graph-node.active {
+        border-color: #3fb950;
+        box-shadow: 0 0 12px rgba(63, 185, 80, 0.3);
+    }
+    .graph-arrow {
+        color: #7b2ff7;
+        font-size: 1.2rem;
+        margin: 0 0.2rem;
+    }
+
+    div[data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #0f0c29 0%, #1a1a2e 100%);
+    }
+</style>
+""", unsafe_allow_html=True)
+
+
+# ─── Load Personas ────────────────────────────────────────────────────────────
+@st.cache_data
+def load_personas():
+    path = SYNTHETIC_DATA_DIR / "client_personas.json"
+    with open(path) as f:
+        return json.load(f)
+
+
+# ─── Sidebar: Client Input ───────────────────────────────────────────────────
+with st.sidebar:
+    st.markdown("## 👤 Client Profile")
+
+    personas = load_personas()
+    persona_names = ["Custom Input"] + [p["name"] for p in personas]
+    selected = st.selectbox("Select a client persona:", persona_names)
+
+    if selected != "Custom Input":
+        client = next(p for p in personas if p["name"] == selected)
+        st.info(f"📝 {client.get('description', '')}")
+    else:
+        client = {}
+
+    st.markdown("---")
+    st.markdown("### Basic Information")
+    name = st.text_input("Name", value=client.get("name", ""))
+    age = st.number_input("Age", 18, 85, value=client.get("age", 35))
+    income = st.number_input(
+        "Annual Income ($)", 0, 1000000,
+        value=client.get("income", 100000), step=5000
+    )
+    monthly_expenses = st.number_input(
+        "Monthly Expenses ($)", 0, 50000,
+        value=client.get("monthly_expenses", 5000), step=500
+    )
+
+    st.markdown("### Savings & Investments")
+    current_savings = st.number_input(
+        "Current Savings ($)", 0, 10000000,
+        value=client.get("current_savings", 100000), step=10000
+    )
+    monthly_contribution = st.number_input(
+        "Monthly Contribution ($)", 0, 20000,
+        value=client.get("monthly_contribution", 2000), step=250
+    )
+
+    st.markdown("### Retirement & Risk")
+    retirement_age = st.number_input(
+        "Target Retirement Age", 40, 80,
+        value=client.get("retirement_age", 65)
+    )
+    risk_tolerance = st.slider(
+        "Risk Tolerance Score", 0, 100,
+        value=client.get("risk_tolerance_score", 50),
+        help="0 = Very Conservative, 100 = Very Aggressive"
+    )
+    experience = st.number_input(
+        "Investment Experience (years)", 0, 50,
+        value=client.get("investment_experience_years", 5)
+    )
+
+    st.markdown("### Tax & Accounts")
+    filing_status = st.selectbox(
+        "Filing Status",
+        ["single", "married"],
+        index=0 if client.get("filing_status", "single") == "single" else 1,
+    )
+    has_401k = st.checkbox("Has 401(k)", value=client.get("has_401k", True))
+    employer_match = st.number_input(
+        "Employer Match (%)", 0.0, 10.0,
+        value=float(client.get("employer_match_pct", 4.0)), step=0.5
+    )
+    has_ira = st.checkbox("Has IRA", value=client.get("has_ira", False))
+    debt = st.number_input(
+        "Total Debt ($)", 0, 1000000,
+        value=client.get("debt_total", 0), step=5000
+    )
+
+    st.markdown("---")
+    run_button = st.button(
+        "🚀 Generate Financial Plan",
+        type="primary",
+        use_container_width=True,
+    )
+
+
+# ─── Main Content Area ───────────────────────────────────────────────────────
+
+# Header
+st.markdown("""
+<div class="main-header">
+    <h1>🧠 XAI Financial Advisor</h1>
+    <p>Autonomous Agent for Wealth & Retirement Planning with ReAct Reasoning + Multi-Layer Explainability</p>
+    <p style="font-size: 0.8rem; color: #6666aa;">Aalekh Srivastava | BITS Pilani WILP | M.Tech AI & ML</p>
+</div>
+""", unsafe_allow_html=True)
+
+
+if run_button:
+    # Build client profile
+    client_profile = {
+        "id": "CUSTOM" if selected == "Custom Input" else client.get("id", ""),
+        "name": name or "Client",
+        "age": age,
+        "income": income,
+        "monthly_expenses": monthly_expenses,
+        "current_savings": current_savings,
+        "monthly_contribution": monthly_contribution,
+        "retirement_age": retirement_age,
+        "risk_tolerance_score": risk_tolerance,
+        "investment_experience_years": experience,
+        "filing_status": filing_status,
+        "has_401k": has_401k,
+        "employer_match_pct": employer_match,
+        "has_ira": has_ira,
+        "debt_total": debt,
+        "dependents": client.get("dependents", 0),
+        "goals": client.get("goals", ["Retirement planning"]),
+    }
+
+    # Run agent with spinner
+    with st.spinner("🧠 Agent is reasoning through your financial plan..."):
+        result = run_agent(client_profile)
+
+    plan = result.get("final_plan", {})
+
+    if not plan:
+        st.error("❌ Agent failed to generate a plan. Check the error log.")
+        st.stop()
+
+    # ── Success metrics row ───────────────────────────────────────────────
+    st.markdown("## 📊 Plan Overview")
+
+    col1, col2, col3, col4, col5 = st.columns(5)
+
+    rating_class = "strong" if "✅" in plan.get("plan_rating", "") else (
+        "moderate" if "⚡" in plan.get("plan_rating", "") else "risk"
+    )
+
+    with col1:
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="label">Plan Rating</div>
+            <div class="plan-rating-{rating_class}">{plan.get('plan_rating', 'N/A')}</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with col2:
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="label">Risk Profile</div>
+            <div class="value" style="font-size:1.2rem">{plan['risk_profile']['category']}</div>
+            <div class="sub">Score: {plan['risk_profile']['score']}/100</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with col3:
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="label">Success Probability</div>
+            <div class="value">{plan['retirement']['success_probability']}%</div>
+            <div class="sub">Monte Carlo (1000 sims)</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with col4:
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="label">Expected Return</div>
+            <div class="value">{plan['portfolio']['expected_return']}</div>
+            <div class="sub">Sharpe: {plan['portfolio']['sharpe_ratio']}</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with col5:
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="label">Monthly Income</div>
+            <div class="value">${plan['retirement']['monthly_retirement_income']:,.0f}</div>
+            <div class="sub">Replacement: {plan['retirement']['income_replacement']}</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("---")
+
+    # ── Main content: two columns ─────────────────────────────────────────
+    left_col, right_col = st.columns([1.2, 1])
+
+    with left_col:
+        # Portfolio Allocation Chart
+        st.markdown("### 💰 Portfolio Allocation")
+
+        alloc = plan["portfolio"]["allocation"]
+        labels = [ASSET_PARAMS[k]["label"] for k in alloc]
+        values = [v * 100 for v in alloc.values()]
+        colors = ["#7b2ff7", "#00d2ff", "#3fb950", "#f0883e", "#8b949e"]
+
+        fig = go.Figure(data=[go.Pie(
+            labels=labels,
+            values=values,
+            hole=0.5,
+            marker=dict(colors=colors, line=dict(color='#0d1117', width=2)),
+            textinfo='label+percent',
+            textfont=dict(size=12, color='white'),
+            hovertemplate="<b>%{label}</b><br>Weight: %{value:.1f}%<extra></extra>",
+        )])
+        fig.update_layout(
+            paper_bgcolor='rgba(0,0,0,0)',
+            plot_bgcolor='rgba(0,0,0,0)',
+            font=dict(color='white'),
+            height=350,
+            margin=dict(t=20, b=20, l=20, r=20),
+            legend=dict(font=dict(size=11)),
+            annotations=[dict(
+                text=f"{plan['portfolio']['total_equity_pct']}%<br>Equity",
+                x=0.5, y=0.5, font_size=16, font_color='#7b2ff7',
+                showarrow=False,
+            )],
+        )
+        st.plotly_chart(fig, use_container_width=True)
+
+        # Allocation details table
+        col_a, col_b = st.columns(2)
+        with col_a:
+            st.metric("Total Equity", f"{plan['portfolio']['total_equity_pct']}%")
+            st.metric("Volatility", plan['portfolio']['volatility'])
+        with col_b:
+            st.metric("Total Fixed Income", f"{plan['portfolio']['total_fixed_pct']}%")
+            st.metric("Glide-Path", "Applied ✓" if plan['portfolio']['glide_path_applied'] else "Not needed")
+
+    with right_col:
+        # SHAP Explainability
+        st.markdown("### 🔍 Risk Assessment Explanation (SHAP)")
+
+        if result.get("risk_assessment"):
+            shap = compute_risk_shap_values(result["risk_assessment"])
+
+            feature_labels = {
+                "self_reported": "Risk Tolerance",
+                "time_horizon": "Time Horizon",
+                "age": "Age",
+                "income": "Income",
+                "experience": "Experience",
+                "debt_ratio": "Debt Ratio",
+            }
+
+            # SHAP waterfall-style bar chart
+            features = [f["feature"] for f in shap["sorted_features"]]
+            shap_vals = [f["shap_value"] for f in shap["sorted_features"]]
+            colors_shap = ["#3fb950" if v > 0 else "#f85149" for v in shap_vals]
+
+            fig_shap = go.Figure(go.Bar(
+                x=shap_vals,
+                y=features,
+                orientation='h',
+                marker_color=colors_shap,
+                text=[f"{v:+.2f}" for v in shap_vals],
+                textposition='outside',
+                textfont=dict(color='white', size=11),
+            ))
+            fig_shap.update_layout(
+                paper_bgcolor='rgba(0,0,0,0)',
+                plot_bgcolor='rgba(0,0,0,0)',
+                font=dict(color='white'),
+                height=280,
+                margin=dict(t=10, b=30, l=10, r=30),
+                xaxis=dict(
+                    title="SHAP Value (impact on risk score)",
+                    gridcolor='#21262d',
+                    zerolinecolor='#30363d',
+                ),
+                yaxis=dict(autorange='reversed'),
+            )
+            st.plotly_chart(fig_shap, use_container_width=True)
+
+            st.caption(
+                "🟢 Positive = increases risk tolerance | 🔴 Negative = decreases risk tolerance"
+            )
+
+    st.markdown("---")
+
+    # ── Retirement Projection ─────────────────────────────────────────────
+    st.markdown("### 🏖 Retirement Projection")
+
+    ret = plan["retirement"]
+    col_r1, col_r2, col_r3 = st.columns(3)
+
+    with col_r1:
+        st.metric(
+            "Median Portfolio at Retirement",
+            f"${ret['median_portfolio']:,.0f}",
+        )
+    with col_r2:
+        st.metric(
+            "Target Portfolio (80% replacement)",
+            f"${ret['target_portfolio']:,.0f}",
+        )
+    with col_r3:
+        shortfall = ret.get("shortfall", 0)
+        st.metric(
+            "Shortfall" if shortfall > 0 else "Surplus",
+            f"${abs(shortfall):,.0f}",
+            delta=f"-${shortfall:,.0f}" if shortfall > 0 else f"+${abs(shortfall):,.0f}",
+            delta_color="inverse",
+        )
+
+    # Monte Carlo percentile chart
+    mc = result.get("retirement_projection", {}).get("monte_carlo", {})
+    if mc:
+        pcts = mc.get("terminal_values_percentiles", {})
+        fig_mc = go.Figure()
+        fig_mc.add_trace(go.Bar(
+            x=["P10\n(Pessimistic)", "P25", "P50\n(Median)", "P75", "P90\n(Optimistic)"],
+            y=[pcts.get("p10", 0), pcts.get("p25", 0), pcts.get("p50_median", 0),
+               pcts.get("p75", 0), pcts.get("p90", 0)],
+            marker=dict(
+                color=["#f85149", "#f0883e", "#7b2ff7", "#3fb950", "#00d2ff"],
+                line=dict(color='#0d1117', width=1),
+            ),
+            text=[f"${v:,.0f}" for v in [
+                pcts.get("p10", 0), pcts.get("p25", 0), pcts.get("p50_median", 0),
+                pcts.get("p75", 0), pcts.get("p90", 0)
+            ]],
+            textposition='outside',
+            textfont=dict(color='white', size=10),
+        ))
+        # Add target line
+        fig_mc.add_hline(
+            y=ret["target_portfolio"],
+            line_dash="dash",
+            line_color="#f0883e",
+            annotation_text=f"Target: ${ret['target_portfolio']:,.0f}",
+            annotation_font_color="#f0883e",
+        )
+        fig_mc.update_layout(
+            title="Monte Carlo Simulation Results (1,000 scenarios)",
+            paper_bgcolor='rgba(0,0,0,0)',
+            plot_bgcolor='rgba(0,0,0,0)',
+            font=dict(color='white'),
+            height=350,
+            margin=dict(t=40, b=30),
+            yaxis=dict(
+                title="Portfolio Value at Retirement ($)",
+                gridcolor='#21262d',
+            ),
+            xaxis=dict(title="Percentile"),
+            showlegend=False,
+        )
+        st.plotly_chart(fig_mc, use_container_width=True)
+
+    st.markdown("---")
+
+    # ── Tax Summary & Recommendations ─────────────────────────────────────
+    col_tax, col_rec = st.columns(2)
+
+    with col_tax:
+        st.markdown("### 🏛 Tax Summary")
+        tax = plan["tax"]
+        st.metric("Federal Tax", f"${tax['federal_tax']:,.0f}")
+        st.metric("Effective Rate", tax['effective_rate'])
+        st.metric("Marginal Rate", tax['marginal_rate'])
+        st.metric("Annual Tax Savings", f"${tax['annual_tax_savings']:,.0f}")
+
+    with col_rec:
+        st.markdown("### 📝 Recommendations")
+        for rec in plan.get("recommendations", []):
+            st.markdown(f"""
+            <div class="recommendation-item">{rec}</div>
+            """, unsafe_allow_html=True)
+
+    st.markdown("---")
+
+    # ── Counterfactual Explanations (Layer 2 XAI) ─────────────────────────
+    st.markdown("### 🔄 Counterfactual Explanations (What-If Analysis)")
+    st.caption("Layer 2 XAI — DiCE-style diverse counterfactuals (Mothilal et al., 2020)")
+
+    with st.spinner("Generating counterfactual scenarios..."):
+        cfs = generate_counterfactuals(
+            client=client_profile,
+            current_result=result,
+            target_success_pct=75.0,
+        )
+
+    if cfs:
+        cf_cols = st.columns(min(len(cfs), 3))
+        for i, cf in enumerate(cfs):
+            with cf_cols[i % 3]:
+                feas = cf["feasibility"]
+                if feas == "achieves_target":
+                    card_class = "cf-card"
+                    emoji = "✅"
+                    tag = "ACHIEVES TARGET"
+                elif feas == "partial_improvement":
+                    card_class = "cf-card at-risk"
+                    emoji = "📈"
+                    tag = "PARTIAL IMPROVEMENT"
+                else:
+                    card_class = "cf-card"
+                    emoji = "💡"
+                    tag = "FURTHER IMPROVEMENT"
+                st.markdown(f"""
+                <div class="{card_class}">
+                    <div class="cf-label">{emoji} {tag}</div>
+                    <div class="cf-change">{cf['strategy']}</div>
+                    <div class="cf-impact">
+                        Change: <strong>{cf['change_display']}</strong><br>
+                        Success: {cf['original_success']}% → <strong>{cf['new_success']}%</strong>
+                        <span style="color: #3fb950;">(+{cf['improvement']}pp)</span>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+    else:
+        st.info("✅ Plan already meets all targets — no counterfactual changes needed.")
+
+    st.markdown("---")
+
+    # ── LangGraph Architecture Visualization ──────────────────────────────
+    with st.expander("🏗 Agent Architecture (LangGraph)", expanded=False):
+        st.markdown("""
+        <div style="text-align: center; padding: 1.5rem 0;">
+            <p style="color: #8888aa; margin-bottom: 1rem;">Stateful Directed Graph — 6 Nodes, Conditional Edges</p>
+            <div style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.3rem;">
+                <span class="graph-node" style="border-color: #00d2ff;">📥 START</span>
+                <span class="graph-arrow">→</span>
+                <span class="graph-node active">📋 Client Analysis</span>
+                <span class="graph-arrow">→</span>
+                <span class="graph-node active">📊 Risk Profiler</span>
+                <span class="graph-arrow">→</span>
+                <span class="graph-node active">💰 Asset Allocator</span>
+                <span class="graph-arrow">→</span>
+                <span class="graph-node active">🏖 Retirement Calc</span>
+                <span class="graph-arrow">→</span>
+                <span class="graph-node active">🏛 Tax Estimator</span>
+                <span class="graph-arrow">→</span>
+                <span class="graph-node active">📋 Plan Synthesis</span>
+                <span class="graph-arrow">→</span>
+                <span class="graph-node" style="border-color: #f85149;">🏁 END</span>
+            </div>
+            <p style="color: #6666aa; font-size: 0.8rem; margin-top: 1rem;">
+                Each node follows the <strong style="color: #7b2ff7;">ReAct</strong> pattern:
+                💭 Thought → ⚡ Action → 👁 Observation
+            </p>
+            <p style="color: #6666aa; font-size: 0.75rem;">
+                Conditional edge after Client Analysis: proceeds if valid, halts on error
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("---")
+
+    # ── Agent Reasoning Trace ─────────────────────────────────────────────
+    with st.expander("🧠 Agent Reasoning Trace (ReAct Steps)", expanded=False):
+        for step in result.get("reasoning_trace", []):
+            st.markdown(f"""
+            <div class="reasoning-step">
+                <div class="step-header">Step {step['step']}: {step['name']}</div>
+                <p class="thought">💭 <strong>Thought:</strong> {step['thought']}</p>
+                <p class="action">⚡ <strong>Action:</strong> {step['action']}</p>
+                <p class="observation">👁 <strong>Observation:</strong> {step['observation']}</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+    # ── Raw Data (for debugging) ──────────────────────────────────────────
+    with st.expander("📦 Raw Agent Output (JSON)", expanded=False):
+        # Remove non-serializable items
+        display_result = {
+            k: v for k, v in result.items()
+            if k not in ["error"]
+        }
+        st.json(display_result)
+
+else:
+    # Landing state
+    st.markdown("""
+    <div style="text-align: center; padding: 4rem 2rem;">
+        <h2 style="color: #7b2ff7;">Welcome to the XAI Financial Advisor</h2>
+        <p style="color: #8888aa; font-size: 1.1rem; max-width: 600px; margin: 1rem auto;">
+            Select a client profile from the sidebar or enter custom data,
+            then click <strong>"🚀 Generate Financial Plan"</strong> to see the
+            autonomous agent reason through a comprehensive financial plan.
+        </p>
+        <div style="display: flex; justify-content: center; gap: 2rem; margin-top: 2rem; flex-wrap: wrap;">
+            <div class="metric-card" style="width: 200px;">
+                <div class="label">Architecture</div>
+                <div class="value" style="font-size: 1rem;">ReAct + LangGraph</div>
+            </div>
+            <div class="metric-card" style="width: 200px;">
+                <div class="label">Explainability</div>
+                <div class="value" style="font-size: 1rem;">SHAP + DiCE + AgentSHAP</div>
+            </div>
+            <div class="metric-card" style="width: 200px;">
+                <div class="label">Financial Tools</div>
+                <div class="value" style="font-size: 1rem;">4 Specialized</div>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
