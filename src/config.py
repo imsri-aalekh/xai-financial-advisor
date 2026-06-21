@@ -70,3 +70,8 @@ RISK_CATEGORIES = {
     (60, 80): "Moderately Aggressive",
     (80, 101): "Aggressive",
 }
+
+# ─── NSARA-Dx Configuration ─────────────────────────────────────────────
+EDUCATOR_LLM_PROVIDER = os.getenv("EDUCATOR_LLM_PROVIDER", "ollama")  # "ollama", "openai", or "template"
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3")
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")

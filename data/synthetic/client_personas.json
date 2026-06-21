@@ -17,7 +17,8 @@
     "debt_total": 25000,
     "dependents": 0,
     "goals": ["Early retirement", "Buy a home in 5 years"],
-    "description": "Young tech professional, high risk tolerance, early career with strong savings habit"
+    "description": "Young tech professional, high risk tolerance, early career with strong savings habit",
+    "literacy_level": 2
   },
   {
     "id": "CLIENT_002",
@@ -37,7 +38,8 @@
     "debt_total": 180000,
     "dependents": 2,
     "goals": ["Retirement at 65", "Children's college fund", "Vacation home"],
-    "description": "Mid-career couple, moderate risk tolerance, balancing multiple financial goals"
+    "description": "Mid-career couple, moderate risk tolerance, balancing multiple financial goals",
+    "literacy_level": 3
   },
   {
     "id": "CLIENT_003",
@@ -57,7 +59,8 @@
     "debt_total": 45000,
     "dependents": 0,
     "goals": ["Retire in 4 years", "Preserve capital", "Estate planning"],
-    "description": "Pre-retirement professional, conservative risk tolerance, focused on capital preservation"
+    "description": "Pre-retirement professional, conservative risk tolerance, focused on capital preservation",
+    "literacy_level": 5
   },
   {
     "id": "CLIENT_004",
@@ -77,7 +80,8 @@
     "debt_total": 10000,
     "dependents": 0,
     "goals": ["FIRE (Financial Independence)", "Start a business by 45"],
-    "description": "Aggressive investor pursuing FIRE, high savings rate, comfortable with volatility"
+    "description": "Aggressive investor pursuing FIRE, high savings rate, comfortable with volatility",
+    "literacy_level": 4
   },
   {
     "id": "CLIENT_005",
@@ -97,6 +101,7 @@
     "debt_total": 220000,
     "dependents": 1,
     "goals": ["Comfortable retirement", "Pay off mortgage", "Support aging parents"],
-    "description": "Upper-middle-class couple, moderate risk tolerance, sandwich generation challenges"
+    "description": "Upper-middle-class couple, moderate risk tolerance, sandwich generation challenges",
+    "literacy_level": 3
   }
 ]

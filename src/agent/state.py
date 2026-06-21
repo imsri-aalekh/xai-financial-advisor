@@ -1,12 +1,17 @@
 """
-Agent State Schema
-==================
-Defines the shared state for the LangGraph financial advisor agent.
-All nodes read from and write to this state, maintaining a complete
-record of the agent's reasoning and tool outputs.
+Agent State Schema (NSARA-Dx)
+==============================
+Defines the shared state for the LangGraph financial advisor agent,
+extended with NSARA-Dx (Neuro-Symbolic Agentic Robo-Advisor with
+Dual-Layer Explainability) fields.
 
-This follows the LangGraph StateGraph pattern where state is a TypedDict
-that flows through the graph (Wang et al., 2024 — agent architecture).
+All nodes read from and write to this state, maintaining a complete
+record of the agent's reasoning, symbolic rule traces, and dual-layer
+explainability outputs.
+
+References:
+    - Wang et al. (2024). A Survey on LLM-based Autonomous Agents.
+    - NSARA-Dx Architecture (Srivastava, 2026).
 """
 
 from typing import TypedDict, Any, Literal
@@ -32,6 +37,8 @@ class ClientProfile(TypedDict, total=False):
     dependents: int
     goals: list[str]
     description: str
+    # ── NSARA-Dx Extension ────────────────────────────────────────────────
+    literacy_level: int  # 1=beginner, 2=basic, 3=intermediate, 4=advanced, 5=expert
 
 
 class AgentState(TypedDict, total=False):
@@ -61,6 +68,18 @@ class AgentState(TypedDict, total=False):
     # ── Reflexion (Objective 2 — for future extension) ────────────────────
     reflexion_memory: list[str]
     evaluation_score: float
+
+    # ── NSARA-Dx: Symbolic Rule Engine (Module 3) ─────────────────────────
+    symbolic_trace: list[dict[str, Any]]      # Immutable log of every rule evaluation
+    compliance_report: dict[str, Any]          # Overall compliance verdict
+
+    # ── NSARA-Dx: Dual-Layer Explainability (Module 4) ────────────────────
+    educator_explanation: str                   # Layer 1: Plain-language advice for investor
+    auditor_log: list[dict[str, Any]]          # Layer 2: Structured JSON audit trail
+
+    # ── NSARA-Dx: Monitoring Agent (Module 5) ─────────────────────────────
+    market_events: list[dict[str, Any]]        # Simulated market events
+    proactive_alerts: list[str]                # Proactive explanations triggered by events
 
     # ── Metadata ──────────────────────────────────────────────────────────
     error: str | None
