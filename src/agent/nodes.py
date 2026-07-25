@@ -100,7 +100,7 @@ def analyze_client_node(state: dict[str, Any]) -> dict[str, Any]:
 def risk_assessment_node(state: dict[str, Any]) -> dict[str, Any]:
     """
     Calls the Risk Profiler tool and records the assessment.
-    NSARA-Dx: Uses ML model (gradient boosting) when available,
+    PCA-MSE: Uses ML model (gradient boosting) when available,
     falls back to rule-based profiler otherwise.
     """
     client = state["client"]
@@ -175,122 +175,248 @@ def risk_assessment_node(state: dict[str, Any]) -> dict[str, Any]:
 
 # ─── Node 3: Portfolio Allocation ─────────────────────────────────────────────
 
+def _apply_recalibration_corrections(
+    allocation: dict[str, float],
+    violations: list[dict[str, Any]],
+    client: dict[str, Any],
+) -> dict[str, float]:
+    """
+    Apply targeted corrections to allocation weights based on violation details.
+    This is the core of the "Recalibrate" step — adjusting weights to resolve
+    specific compliance failures while minimizing overall portfolio disruption.
+    """
+    corrected = dict(allocation)
+
+    for v in violations:
+        rule_id = v.get("rule_id", "")
+
+        # R-01: Age 55+ with low risk → equity <= 40%
+        if rule_id == "R-01":
+            total_eq = corrected["us_stocks"] + corrected["intl_stocks"]
+            if total_eq > 0.40:
+                scale = 0.38 / total_eq  # Target 38% to give buffer
+                corrected["us_stocks"] *= scale
+                corrected["intl_stocks"] *= scale
+                corrected["bonds"] += (total_eq - 0.38) * 0.7
+                corrected["cash"] += (total_eq - 0.38) * 0.3
+
+        # R-02: Age < 30 aggressive → equity >= 50%
+        elif rule_id == "R-02":
+            total_eq = corrected["us_stocks"] + corrected["intl_stocks"]
+            if total_eq < 0.50:
+                deficit = 0.52 - total_eq
+                corrected["us_stocks"] += deficit * 0.6
+                corrected["intl_stocks"] += deficit * 0.4
+                corrected["bonds"] = max(0.05, corrected["bonds"] - deficit * 0.6)
+                corrected["cash"] = max(0.02, corrected["cash"] - deficit * 0.4)
+
+        # R-03: No single asset class > 60%
+        elif rule_id == "R-03":
+            for asset, weight in list(corrected.items()):
+                if weight > 0.60:
+                    excess = weight - 0.58
+                    corrected[asset] = 0.58
+                    # Redistribute excess equally to other assets
+                    others = [a for a in corrected if a != asset]
+                    for other in others:
+                        corrected[other] += excess / len(others)
+
+        # R-05: Conservative clients (risk < 30) → equity <= 35%
+        elif rule_id == "R-05":
+            total_eq = corrected["us_stocks"] + corrected["intl_stocks"]
+            if total_eq > 0.35:
+                scale = 0.33 / total_eq  # Target 33% to give buffer
+                corrected["us_stocks"] *= scale
+                corrected["intl_stocks"] *= scale
+                corrected["bonds"] += (total_eq - 0.33) * 0.7
+                corrected["cash"] += (total_eq - 0.33) * 0.3
+
+        # R-08: < 5 years to retirement → equity <= 35%
+        elif rule_id == "R-08":
+            total_eq = corrected["us_stocks"] + corrected["intl_stocks"]
+            if total_eq > 0.35:
+                scale = 0.33 / total_eq
+                corrected["us_stocks"] *= scale
+                corrected["intl_stocks"] *= scale
+                corrected["bonds"] += (total_eq - 0.33) * 0.8
+                corrected["cash"] += (total_eq - 0.33) * 0.2
+
+    # Normalize to ensure weights sum to 1.0
+    total = sum(corrected.values())
+    if total > 0 and abs(total - 1.0) > 0.001:
+        corrected = {k: v / total for k, v in corrected.items()}
+
+    # Clamp negatives
+    corrected = {k: max(0.0, v) for k, v in corrected.items()}
+    total = sum(corrected.values())
+    if total > 0:
+        corrected = {k: v / total for k, v in corrected.items()}
+
+    return corrected
+
+
 def allocation_node(state: dict[str, Any]) -> dict[str, Any]:
     """
     Calls the Asset Allocator tool based on risk assessment results.
-    NSARA-Dx: Uses ML model when available, rule-based otherwise.
+    PCA-MSE: Uses ML model when available, rule-based otherwise.
+
+    Supports RECALIBRATION: If needs_recalibration is set, applies
+    targeted corrections based on the previous compliance violations.
     """
     client = state["client"]
     risk = state["risk_assessment"]
     from src.config import ASSET_PARAMS
 
-    thought = (
-        f"The risk assessment classified {client.get('name', 'the client')} as "
-        f"'{risk['risk_category']}' (score: {risk['composite_score']}/100). "
-        f"With {risk['years_to_retirement']} years to retirement, I now need to "
-        f"determine the optimal asset allocation. I'll use a glide-path model "
-        f"that adjusts equity exposure based on time horizon."
+    is_recalibration = state.get("needs_recalibration", False)
+    recal_count = state.get("recalibration_count", 0)
+
+    if is_recalibration:
+        # ── RECALIBRATION MODE ────────────────────────────────────────────
+        violations = state.get("compliance_report", {}).get("violations_detail", [])
+        prev_allocation = state["portfolio_allocation"]["allocation"]
+
+        thought = (
+            f"[RECALIBRATION #{recal_count}] The Symbolic Rule Engine rejected the "
+            f"previous portfolio. {len(violations)} violation(s) detected. I must now "
+            f"apply targeted corrections to resolve these compliance failures while "
+            f"minimizing disruption to the overall portfolio strategy."
+        )
+        action = f"Applying recalibration corrections for {len(violations)} violation(s)."
+
+        # Apply corrections
+        corrected_weights = _apply_recalibration_corrections(
+            prev_allocation, violations, client
+        )
+
+        allocation = corrected_weights
+    else:
+        # ── NORMAL MODE ───────────────────────────────────────────────────
+        thought = (
+            f"The risk assessment classified {client.get('name', 'the client')} as "
+            f"'{risk['risk_category']}' (score: {risk['composite_score']}/100). "
+            f"With {risk['years_to_retirement']} years to retirement, I now need to "
+            f"determine the optimal asset allocation. I'll use a glide-path model "
+            f"that adjusts equity exposure based on time horizon."
+        )
+        action = "placeholder"  # Set below
+
+        if _neural_available:
+            action = (
+                f"Calling Neural Allocation Predictor (Gradient Boosting) with "
+                f"risk_score={risk['composite_score']}, "
+                f"years_to_retirement={risk['years_to_retirement']}."
+            )
+            ml_weights = _neural_engine.predict_allocation(client, risk["composite_score"])
+            allocation = {
+                "us_stocks": ml_weights.get("alloc_us_stocks", 0.35),
+                "intl_stocks": ml_weights.get("alloc_intl_stocks", 0.15),
+                "bonds": ml_weights.get("alloc_bonds", 0.30),
+                "reits": ml_weights.get("alloc_reits", 0.10),
+                "cash": ml_weights.get("alloc_cash", 0.10),
+            }
+        else:
+            action = (
+                f"Calling Asset Allocator with risk_category='{risk['risk_category']}', "
+                f"years_to_retirement={risk['years_to_retirement']}."
+            )
+            rule_result = allocate_portfolio(
+                risk_category=risk["risk_category"],
+                years_to_retirement=risk["years_to_retirement"],
+                current_savings=client["current_savings"],
+            )
+            rule_result["prediction_method"] = "rule_based"
+            observation = (
+                f"Portfolio allocated (Rule-Based). {rule_result['reasoning']}\n"
+                f"  Equity: {rule_result['total_equity_pct']}% | "
+                f"Fixed Income: {rule_result['total_fixed_pct']}%\n"
+                f"  Expected Return: {rule_result['metrics']['expected_annual_return_pct']} | "
+                f"Sharpe: {rule_result['metrics']['sharpe_ratio']}"
+            )
+            return {
+                "portfolio_allocation": rule_result,
+                "needs_recalibration": False,
+                "reasoning_trace": _add_reasoning_step(
+                    state, "Portfolio Allocation", thought, action, observation
+                ),
+                "current_step": 3,
+            }
+
+    # ── Compute metrics from allocation weights ───────────────────────────
+    expected_return = sum(
+        allocation[asset] * ASSET_PARAMS[asset]["expected_return"]
+        for asset in allocation
     )
+    portfolio_volatility = sum(
+        allocation[asset] * ASSET_PARAMS[asset]["std_dev"]
+        for asset in allocation
+    )
+    num_assets = sum(1 for w in allocation.values() if w >= 0.05)
+    div_factor = max(0.65, 1 - (num_assets * 0.07))
+    portfolio_volatility *= div_factor
+    sharpe = (expected_return - 0.045) / portfolio_volatility if portfolio_volatility > 0 else 0
 
-    # ── Execute Tool (ML model or rule-based) ─────────────────────────────
-    if _neural_available:
-        action = (
-            f"Calling Neural Allocation Predictor (Gradient Boosting) with "
-            f"risk_score={risk['composite_score']}, "
-            f"years_to_retirement={risk['years_to_retirement']}."
-        )
+    total_equity = allocation["us_stocks"] + allocation["intl_stocks"]
+    total_fixed = allocation["bonds"] + allocation["cash"]
 
-        # Get ML prediction
-        ml_weights = _neural_engine.predict_allocation(client, risk["composite_score"])
-
-        # Convert ML output keys to standard keys
-        allocation = {
-            "us_stocks": ml_weights.get("alloc_us_stocks", 0.35),
-            "intl_stocks": ml_weights.get("alloc_intl_stocks", 0.15),
-            "bonds": ml_weights.get("alloc_bonds", 0.30),
-            "reits": ml_weights.get("alloc_reits", 0.10),
-            "cash": ml_weights.get("alloc_cash", 0.10),
-        }
-
-        # Compute metrics from the ML-predicted weights
-        expected_return = sum(
-            allocation[asset] * ASSET_PARAMS[asset]["expected_return"]
-            for asset in allocation
-        )
-        portfolio_volatility = sum(
-            allocation[asset] * ASSET_PARAMS[asset]["std_dev"]
-            for asset in allocation
-        )
-        num_assets = sum(1 for w in allocation.values() if w >= 0.05)
-        div_factor = max(0.65, 1 - (num_assets * 0.07))
-        portfolio_volatility *= div_factor
-        sharpe = (expected_return - 0.045) / portfolio_volatility if portfolio_volatility > 0 else 0
-
-        total_equity = allocation["us_stocks"] + allocation["intl_stocks"]
-        total_fixed = allocation["bonds"] + allocation["cash"]
-
-        # Also get rule-based for comparison
+    # Get rule-based for comparison (only in normal mode)
+    if not is_recalibration:
         rule_alloc = allocate_portfolio(
             risk_category=risk["risk_category"],
             years_to_retirement=risk["years_to_retirement"],
             current_savings=client["current_savings"],
         )
-
-        allocation_result = {
-            "risk_category": risk["risk_category"],
-            "allocation": allocation,
-            "allocation_table": [],
-            "metrics": {
-                "expected_annual_return": round(expected_return, 4),
-                "expected_annual_return_pct": f"{expected_return * 100:.2f}%",
-                "portfolio_volatility": round(portfolio_volatility, 4),
-                "portfolio_volatility_pct": f"{portfolio_volatility * 100:.2f}%",
-                "sharpe_ratio": round(sharpe, 3),
-            },
-            "glide_path_applied": risk["years_to_retirement"] < 15,
-            "total_equity_pct": round(total_equity * 100, 1),
-            "total_fixed_pct": round(total_fixed * 100, 1),
-            "reasoning": (
-                f"Portfolio Allocation (Neural Engine — {risk['risk_category']} profile):\n"
-                f"  • Total Equity: {total_equity * 100:.1f}%\n"
-                f"  • Total Fixed: {total_fixed * 100:.1f}%\n"
-                f"  • Expected Return: {expected_return * 100:.2f}%\n"
-                f"  • Sharpe Ratio: {sharpe:.3f}"
-            ),
-            "prediction_method": "neural_gradient_boosting",
-            "rule_based_allocation": rule_alloc["allocation"],
-        }
-
-        observation = (
-            f"Portfolio allocated (Neural Engine — Gradient Boosting).\n"
-            f"  {allocation_result['reasoning']}\n"
-            f"  Rule-based comparison — Equity: {rule_alloc['total_equity_pct']}% vs ML: {allocation_result['total_equity_pct']}%"
+        rule_based_alloc = rule_alloc["allocation"]
+        compare_note = (
+            f"\n  Rule-based comparison — Equity: {rule_alloc['total_equity_pct']}% "
+            f"vs ML: {round(total_equity * 100, 1)}%"
         )
     else:
-        action = (
-            f"Calling Asset Allocator with risk_category='{risk['risk_category']}', "
-            f"years_to_retirement={risk['years_to_retirement']}."
-        )
+        rule_based_alloc = None
+        compare_note = ""
 
-        allocation_result = allocate_portfolio(
-            risk_category=risk["risk_category"],
-            years_to_retirement=risk["years_to_retirement"],
-            current_savings=client["current_savings"],
-        )
-        allocation_result["prediction_method"] = "rule_based"
+    method_label = "recalibrated" if is_recalibration else (
+        "neural_gradient_boosting" if _neural_available else "rule_based"
+    )
+    step_name = f"Portfolio Recalibration #{recal_count}" if is_recalibration else "Portfolio Allocation"
 
-        observation = (
-            f"Portfolio allocated (Rule-Based). {allocation_result['reasoning']}\n"
-            f"  Equity: {allocation_result['total_equity_pct']}% | "
-            f"Fixed Income: {allocation_result['total_fixed_pct']}%\n"
-            f"  Expected Return: {allocation_result['metrics']['expected_annual_return_pct']} | "
-            f"Sharpe: {allocation_result['metrics']['sharpe_ratio']}"
-        )
+    allocation_result = {
+        "risk_category": risk["risk_category"],
+        "allocation": allocation,
+        "allocation_table": [],
+        "metrics": {
+            "expected_annual_return": round(expected_return, 4),
+            "expected_annual_return_pct": f"{expected_return * 100:.2f}%",
+            "portfolio_volatility": round(portfolio_volatility, 4),
+            "portfolio_volatility_pct": f"{portfolio_volatility * 100:.2f}%",
+            "sharpe_ratio": round(sharpe, 3),
+        },
+        "glide_path_applied": risk["years_to_retirement"] < 15,
+        "total_equity_pct": round(total_equity * 100, 1),
+        "total_fixed_pct": round(total_fixed * 100, 1),
+        "reasoning": (
+            f"Portfolio {'Recalibration' if is_recalibration else 'Allocation'} "
+            f"({method_label} — {risk['risk_category']} profile):\n"
+            f"  • Total Equity: {total_equity * 100:.1f}%\n"
+            f"  • Total Fixed: {total_fixed * 100:.1f}%\n"
+            f"  • Expected Return: {expected_return * 100:.2f}%\n"
+            f"  • Sharpe Ratio: {sharpe:.3f}"
+        ),
+        "prediction_method": method_label,
+    }
+    if rule_based_alloc:
+        allocation_result["rule_based_allocation"] = rule_based_alloc
+
+    observation = (
+        f"Portfolio {'recalibrated' if is_recalibration else 'allocated'} "
+        f"({method_label}).\n"
+        f"  {allocation_result['reasoning']}{compare_note}"
+    )
 
     return {
         "portfolio_allocation": allocation_result,
+        "needs_recalibration": False,
         "reasoning_trace": _add_reasoning_step(
-            state, "Portfolio Allocation", thought, action, observation
+            state, step_name, thought, action, observation
         ),
         "current_step": 3,
     }
@@ -481,32 +607,35 @@ def synthesize_plan_node(state: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-# ─── Node 7: NSARA-Dx Symbolic Validation (Module 3) ─────────────────────────
+# ─── Node 7: PCA-MSE Symbolic Validation (Module 3) ─────────────────────────
 
 def symbolic_validation_node(state: dict[str, Any]) -> dict[str, Any]:
     """
-    NSARA-Dx Module 3: Run the Symbolic Rule Engine on the portfolio.
+    PCA-MSE Module 3: Run the Symbolic Rule Engine on the portfolio.
 
     Evaluates all compliance rules against the client profile and
     portfolio allocation, producing a deterministic symbolic trace
     and compliance report.
 
-    This is the core innovation: intrinsic, built-in explainability
-    through deterministic rule evaluation rather than post-hoc
-    SHAP/LIME approximation.
+    If violations are found AND recalibration limit not reached,
+    sets needs_recalibration=True to trigger the Reject & Recalibrate loop.
     """
     client = state["client"]
     allocation = state["portfolio_allocation"]
+    recal_count = state.get("recalibration_count", 0)
+    max_recal = state.get("max_recalibrations", 3)
+
+    recal_label = f" (Post-Recalibration #{recal_count})" if recal_count > 0 else ""
 
     thought = (
-        f"[NSARA-Dx] Now I must validate the portfolio through the Symbolic "
-        f"Rule Engine. This checks {allocation['total_equity_pct']}% equity / "
+        f"[PCA-MSE] Now I must validate the portfolio through the Symbolic "
+        f"Rule Engine{recal_label}. This checks {allocation['total_equity_pct']}% equity / "
         f"{allocation['total_fixed_pct']}% fixed income allocation against "
         f"all codified compliance rules (EU AI Act Art. 13, MiFID II, SEBI) "
         f"for a {client.get('age')}-year-old {allocation.get('reasoning', 'client')}."
     )
 
-    action = "Running NSARA-Dx Symbolic Rule Engine (11 compliance rules)."
+    action = f"Running PCA-MSE Symbolic Rule Engine (11 compliance rules){recal_label}."
 
     # ── Execute Symbolic Rule Engine ──────────────────────────────────────
     engine = SymbolicRuleEngine()
@@ -515,9 +644,17 @@ def symbolic_validation_node(state: dict[str, Any]) -> dict[str, Any]:
     symbolic_trace = result["symbolic_trace"]
     compliance_report = result["compliance_report"]
 
+    # ── Determine if recalibration is needed ──────────────────────────────
+    has_violations = len(result["violations"]) > 0
+    can_recalibrate = recal_count < max_recal
+    needs_recal = has_violations and can_recalibrate
+
+    # Store violation details in compliance_report for the recalibration node
+    compliance_report["violations_detail"] = result["violations"]
+
     # Build observation
     observation = (
-        f"Symbolic validation complete.\n"
+        f"Symbolic validation complete{recal_label}.\n"
         f"  Overall Verdict: {compliance_report['overall_verdict']}\n"
         f"  Rules Evaluated: {compliance_report['total_rules_evaluated']}\n"
         f"  Passed: {compliance_report['rules_passed']} | "
@@ -536,21 +673,47 @@ def symbolic_validation_node(state: dict[str, Any]) -> dict[str, Any]:
         for w in result["warnings"]:
             observation += f"\n    [{w['rule_id']}] {w['description']}"
 
+    if needs_recal:
+        observation += (
+            f"\n  → REJECTING portfolio. Triggering Recalibration "
+            f"(attempt {recal_count + 1}/{max_recal})."
+        )
+    elif has_violations and not can_recalibrate:
+        observation += (
+            f"\n  → Max recalibrations ({max_recal}) reached. "
+            f"Proceeding with warnings."
+        )
+
+    # ── Build recalibration history entry ─────────────────────────────────
+    recal_history = list(state.get("recalibration_history", []))
+    if has_violations:
+        recal_history.append({
+            "attempt": recal_count + 1,
+            "violations": [v["rule_id"] for v in result["violations"]],
+            "portfolio_snapshot": dict(allocation.get("allocation", {})),
+            "verdict": "REJECTED — recalibrating" if needs_recal else "ACCEPTED with warnings",
+        })
+
+    step_name = f"Symbolic Validation{recal_label} (PCA-MSE)"
+
     return {
         "symbolic_trace": symbolic_trace,
         "compliance_report": compliance_report,
+        "needs_recalibration": needs_recal,
+        "recalibration_count": recal_count + 1 if needs_recal else recal_count,
+        "recalibration_history": recal_history,
         "reasoning_trace": _add_reasoning_step(
-            state, "Symbolic Validation (NSARA-Dx)", thought, action, observation
+            state, step_name, thought, action, observation
         ),
         "current_step": 7,
     }
 
 
-# ─── Node 8: NSARA-Dx Dual-Layer Explainability (Module 4) ───────────────────
+# ─── Node 8: PCA-MSE Dual-Layer Explainability (Module 4) ───────────────────
 
 def explanation_node(state: dict[str, Any]) -> dict[str, Any]:
     """
-    NSARA-Dx Module 4: Generate Dual-Layer Explanations.
+    PCA-MSE Module 4: Generate Dual-Layer Explanations.
 
     Produces two parallel explanation outputs from the same symbolic trace:
         - Layer 1 (The Educator): Personalized natural language for the investor
@@ -569,7 +732,7 @@ def explanation_node(state: dict[str, Any]) -> dict[str, Any]:
     literacy = client.get("literacy_level", 3)
 
     thought = (
-        f"[NSARA-Dx] Generating Dual-Layer Explanations.\n"
+        f"[PCA-MSE] Generating Dual-Layer Explanations.\n"
         f"  Layer 1 (Educator): Adaptive natural language for "
         f"{client.get('name', 'client')} at literacy level {literacy}/5.\n"
         f"  Layer 2 (Auditor): Deterministic compliance audit trail with "
@@ -619,7 +782,7 @@ def explanation_node(state: dict[str, Any]) -> dict[str, Any]:
         "educator_explanation": educator_explanation,
         "auditor_log": auditor_log,
         "reasoning_trace": _add_reasoning_step(
-            state, "Dual-Layer Explainability (NSARA-Dx)",
+            state, "Dual-Layer Explainability (PCA-MSE)",
             thought, action, observation
         ),
         "current_step": 8,

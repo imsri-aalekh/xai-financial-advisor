@@ -5,7 +5,7 @@ Generates diverse synthetic client profiles and labels them using
 the existing rule-based tools (risk profiler + asset allocator).
 
 The generated data serves as training data for the gradient boosting
-models that form the "Neural" component of NSARA-Dx.
+models that form the "Neural" component of PCA-MSE.
 
 We intentionally add noise and edge cases so that the ML model
 learns patterns that SOMETIMES violate compliance rules — this

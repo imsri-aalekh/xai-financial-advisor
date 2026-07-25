@@ -1,0 +1,303 @@
+{
+  "timestamp": "2026-07-19T21:34:41.600265",
+  "profile_results": [
+    {
+      "id": "BM-AGE-01",
+      "name": "Near-Retirement Conservative",
+      "category": "age_risk_boundary",
+      "status": "PASS",
+      "elapsed_s": 0.12,
+      "recalibration_count": 0,
+      "reasoning_steps": 8,
+      "checks": {
+        "plan_completes": {
+          "passed": true,
+          "actual": "complete"
+        },
+        "compliance": {
+          "passed": true,
+          "expected": "COMPLIANT",
+          "actual": "COMPLIANT"
+        },
+        "max_equity_pct": {
+          "passed": true,
+          "expected": "<= 35.0%",
+          "actual": "17.4%"
+        },
+        "risk_category": {
+          "passed": true,
+          "expected_contains": "Conservative",
+          "actual": "Moderately Conservative"
+        }
+      }
+    },
+    {
+      "id": "BM-AGE-02",
+      "name": "Young Aggressive Investor",
+      "category": "age_risk_boundary",
+      "status": "PASS",
+      "elapsed_s": 0.36,
+      "recalibration_count": 0,
+      "reasoning_steps": 8,
+      "checks": {
+        "plan_completes": {
+          "passed": true,
+          "actual": "complete"
+        },
+        "compliance": {
+          "passed": true,
+          "expected": "COMPLIANT",
+          "actual": "COMPLIANT"
+        },
+        "min_equity_pct": {
+          "passed": true,
+          "expected": ">= 50.0%",
+          "actual": "64.4%"
+        }
+      }
+    },
+    {
+      "id": "BM-AGE-03",
+      "name": "60+ High-Risk Outlier",
+      "category": "age_risk_boundary",
+      "status": "PASS",
+      "elapsed_s": 0.07,
+      "recalibration_count": 0,
+      "reasoning_steps": 8,
+      "checks": {
+        "plan_completes": {
+          "passed": true,
+          "actual": "complete"
+        },
+        "compliance": {
+          "passed": true,
+          "expected": "COMPLIANT",
+          "actual": "COMPLIANT"
+        },
+        "max_equity_pct": {
+          "passed": true,
+          "expected": "<= 50.0%",
+          "actual": "36.9%"
+        }
+      }
+    },
+    {
+      "id": "BM-DEBT-01",
+      "name": "High Debt Young Professional",
+      "category": "debt_stress",
+      "status": "PASS",
+      "elapsed_s": 0.34,
+      "recalibration_count": 0,
+      "reasoning_steps": 8,
+      "checks": {
+        "plan_completes": {
+          "passed": true,
+          "actual": "complete"
+        },
+        "compliance": {
+          "passed": true,
+          "expected": "COMPLIANT",
+          "actual": "COMPLIANT"
+        },
+        "plan_rating_not": {
+          "passed": true,
+          "expected": "not STRONG",
+          "actual": "MODERATE \u26a1"
+        }
+      }
+    },
+    {
+      "id": "BM-DEBT-02",
+      "name": "Single Parent, Moderate Debt",
+      "category": "debt_stress",
+      "status": "PASS",
+      "elapsed_s": 0.23,
+      "recalibration_count": 0,
+      "reasoning_steps": 8,
+      "checks": {
+        "plan_completes": {
+          "passed": true,
+          "actual": "complete"
+        },
+        "compliance": {
+          "passed": true,
+          "expected": "COMPLIANT",
+          "actual": "COMPLIANT"
+        },
+        "has_recommendations": {
+          "passed": true,
+          "actual": 4
+        }
+      }
+    },
+    {
+      "id": "BM-LIT-01",
+      "name": "Beginner Investor (Literacy 1)",
+      "category": "literacy_variation",
+      "status": "PASS",
+      "elapsed_s": 0.32,
+      "recalibration_count": 0,
+      "reasoning_steps": 8,
+      "checks": {
+        "plan_completes": {
+          "passed": true,
+          "actual": "complete"
+        },
+        "compliance": {
+          "passed": true,
+          "expected": "COMPLIANT",
+          "actual": "COMPLIANT"
+        },
+        "educator_length": {
+          "passed": true,
+          "expected": ">= 200 chars",
+          "actual": "1063 chars"
+        },
+        "no_jargon": {
+          "passed": true,
+          "jargon_found": "none"
+        }
+      }
+    },
+    {
+      "id": "BM-LIT-02",
+      "name": "Expert CFA (Literacy 5)",
+      "category": "literacy_variation",
+      "status": "PASS",
+      "elapsed_s": 0.15,
+      "recalibration_count": 0,
+      "reasoning_steps": 8,
+      "checks": {
+        "plan_completes": {
+          "passed": true,
+          "actual": "complete"
+        },
+        "compliance": {
+          "passed": true,
+          "expected": "COMPLIANT",
+          "actual": "COMPLIANT"
+        },
+        "educator_length": {
+          "passed": true,
+          "expected": ">= 200 chars",
+          "actual": "1075 chars"
+        }
+      }
+    },
+    {
+      "id": "BM-EDGE-01",
+      "name": "Minimum Viable Profile",
+      "category": "edge_case",
+      "status": "PASS",
+      "elapsed_s": 0.42,
+      "recalibration_count": 0,
+      "reasoning_steps": 8,
+      "checks": {
+        "plan_completes": {
+          "passed": true,
+          "actual": "complete"
+        },
+        "compliance": {
+          "passed": true,
+          "expected": "COMPLIANT",
+          "actual": "COMPLIANT"
+        }
+      }
+    },
+    {
+      "id": "BM-EDGE-02",
+      "name": "High-Net-Worth Complex",
+      "category": "edge_case",
+      "status": "PASS",
+      "elapsed_s": 0.08,
+      "recalibration_count": 0,
+      "reasoning_steps": 8,
+      "checks": {
+        "plan_completes": {
+          "passed": true,
+          "actual": "complete"
+        },
+        "compliance": {
+          "passed": true,
+          "expected": "COMPLIANT",
+          "actual": "COMPLIANT"
+        }
+      }
+    }
+  ],
+  "market_event_results": {
+    "category": "market_events",
+    "total_events": 5,
+    "passed": 5,
+    "failed": 0,
+    "status": "PASS",
+    "details": [
+      {
+        "event_id": "EVT-001",
+        "headline": "ECB Raises Interest Rates by 25 Basis Points",
+        "explanation_length": 557,
+        "has_exposure": true,
+        "passed": true
+      },
+      {
+        "event_id": "EVT-002",
+        "headline": "US Tech Sector Drops 5% on AI Regulation Fears",
+        "explanation_length": 454,
+        "has_exposure": true,
+        "passed": true
+      },
+      {
+        "event_id": "EVT-003",
+        "headline": "Emerging Markets Rally on Strong GDP Data",
+        "explanation_length": 418,
+        "has_exposure": true,
+        "passed": true
+      },
+      {
+        "event_id": "EVT-004",
+        "headline": "Federal Reserve Signals Potential Rate Cuts in Q3",
+        "explanation_length": 564,
+        "has_exposure": true,
+        "passed": true
+      },
+      {
+        "event_id": "EVT-005",
+        "headline": "Global Inflation Exceeds Expectations at 4.2%",
+        "explanation_length": 500,
+        "has_exposure": true,
+        "passed": true
+      }
+    ]
+  },
+  "summary": {
+    "total_profiles": 9,
+    "passed": 9,
+    "failed": 0,
+    "errors": 0,
+    "market_events_passed": 5,
+    "market_events_total": 5,
+    "total_time_s": 2.09,
+    "categories": {
+      "age_risk_boundary": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3
+      },
+      "debt_stress": {
+        "passed": 2,
+        "failed": 0,
+        "total": 2
+      },
+      "literacy_variation": {
+        "passed": 2,
+        "failed": 0,
+        "total": 2
+      },
+      "edge_case": {
+        "passed": 2,
+        "failed": 0,
+        "total": 2
+      }
+    }
+  }
+}

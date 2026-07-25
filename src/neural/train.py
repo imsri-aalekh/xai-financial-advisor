@@ -1,5 +1,5 @@
 """
-NSARA-Dx Neural Engine — Training Pipeline
+PCA-MSE Neural Engine — Training Pipeline
 =============================================
 Generates synthetic data, trains both gradient boosting models,
 and validates them.
@@ -32,7 +32,7 @@ def test_violations(n_tests: int = 200):
     from src.neural.data_generator import generate_synthetic_clients
 
     print("\n" + "=" * 70)
-    print("  🔬 NSARA-Dx VIOLATION ANALYSIS")
+    print("  🔬 PCA-MSE VIOLATION ANALYSIS")
     print("  Testing ML predictions against Symbolic Rule Engine")
     print("=" * 70)
 
@@ -121,14 +121,14 @@ def test_violations(n_tests: int = 200):
     print(f"\n  💡 THESIS INSIGHT:")
     print(f"     Without the Symbolic Rule Engine (Module 3), the ML model")
     print(f"     would have recommended non-compliant portfolios in")
-    print(f"     {violation_rate:.1f}% of cases. The neuro-symbolic architecture")
+    print(f"     {violation_rate:.1f}% of cases. The Predictive & Compliant architecture")
     print(f"     catches ALL of these violations before they reach the client.")
     print("=" * 70)
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="NSARA-Dx Neural Engine — Training Pipeline"
+        description="PCA-MSE Neural Engine — Training Pipeline"
     )
     parser.add_argument(
         "--samples", type=int, default=5000,
@@ -141,7 +141,7 @@ def main():
     args = parser.parse_args()
 
     print("\n" + "=" * 70)
-    print("  🧠 NSARA-Dx Neural Engine — Training Pipeline")
+    print("  🧠 PCA-MSE Neural Engine — Training Pipeline")
     print("=" * 70)
 
     # Step 1: Generate synthetic data

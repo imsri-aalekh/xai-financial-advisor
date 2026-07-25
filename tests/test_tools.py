@@ -246,9 +246,11 @@ class TestAgentPipeline:
             assert result["plan_status"] == "complete"
             assert result["final_plan"] is not None
 
-    def test_reasoning_trace_has_6_steps(self, sample_client):
+    def test_reasoning_trace_has_pca_mse_steps(self, sample_client):
         result = run_agent(sample_client)
-        assert len(result["reasoning_trace"]) == 6
+        # Original 6 steps + PCA-MSE symbolic_validation + dual_layer_explanation = 8 minimum
+        # May be more if Reject & Recalibrate loop fires
+        assert len(result["reasoning_trace"]) >= 8
 
     def test_plan_has_all_sections(self, sample_client):
         result = run_agent(sample_client)

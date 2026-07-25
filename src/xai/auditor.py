@@ -1,7 +1,7 @@
 """
 Layer 2: The Auditor — Structured Compliance Audit Trail
 =========================================================
-NSARA-Dx Module 4b. Generates deterministic, machine-readable
+PCA-MSE Module 4b. Generates deterministic, machine-readable
 audit logs from the symbolic rule trace.
 
 This directly addresses:
@@ -116,7 +116,7 @@ def generate_auditor_log(
         "entry_id": "AUDIT-004",
         "timestamp": timestamp,
         "action": "COMPLIANCE_VALIDATION",
-        "method": "NSARA-Dx Symbolic Rule Engine (11 codified rules)",
+        "method": "PCA-MSE Symbolic Rule Engine (11 codified rules)",
         "overall_verdict": compliance_report.get("overall_verdict"),
         "rules_evaluated": compliance_report.get("total_rules_evaluated"),
         "rules_passed": compliance_report.get("rules_passed"),
@@ -219,7 +219,7 @@ def format_auditor_summary(audit_log: list[dict[str, Any]]) -> str:
     Designed for compliance officer dashboard.
     """
     lines = [
-        "📋 NSARA-Dx COMPLIANCE AUDIT REPORT",
+        "📋 PCA-MSE COMPLIANCE AUDIT REPORT",
         "=" * 50,
         "",
     ]

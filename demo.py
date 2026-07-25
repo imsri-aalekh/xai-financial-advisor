@@ -1,7 +1,7 @@
 """
-NSARA-Dx CLI Demo Script
+PCA-MSE CLI Demo Script
 =========================
-Runs the full NSARA-Dx pipeline (Neuro-Symbolic Agentic Robo-Advisor
+Runs the full PCA-MSE pipeline (Predictive & Compliant Agent
 with Dual-Layer Explainability) and displays:
     1. Agent reasoning trace (ReAct-style)
     2. Financial plan summary
@@ -39,8 +39,8 @@ def load_personas() -> list[dict]:
         return json.load(f)
 
 
-def print_nsara_dx_output(result: dict, verbose: bool = True) -> None:
-    """Print the NSARA-Dx dual-layer explainability output."""
+def print_PCA_dx_output(result: dict, verbose: bool = True) -> None:
+    """Print the PCA-MSE dual-layer explainability output."""
     if not verbose:
         return
 
@@ -48,7 +48,7 @@ def print_nsara_dx_output(result: dict, verbose: bool = True) -> None:
     educator = result.get("educator_explanation", "")
     if educator:
         print("\n" + "=" * 80)
-        print("  🎓 NSARA-Dx LAYER 1: THE EDUCATOR")
+        print("  🎓 PCA-MSE LAYER 1: THE EDUCATOR")
         print("  (Personalized Natural Language Explanation)")
         print("=" * 80)
         print()
@@ -58,7 +58,7 @@ def print_nsara_dx_output(result: dict, verbose: bool = True) -> None:
     compliance = result.get("compliance_report", {})
     if compliance:
         print("\n" + "=" * 80)
-        print("  ⚖️  NSARA-Dx SYMBOLIC RULE ENGINE — COMPLIANCE REPORT")
+        print("  ⚖️  PCA-MSE SYMBOLIC RULE ENGINE — COMPLIANCE REPORT")
         print("=" * 80)
         verdict = compliance.get("overall_verdict", "UNKNOWN")
         emoji = "✅" if verdict == "COMPLIANT" else "❌"
@@ -86,7 +86,7 @@ def print_nsara_dx_output(result: dict, verbose: bool = True) -> None:
     auditor_log = result.get("auditor_log", [])
     if auditor_log:
         print("\n" + "=" * 80)
-        print("  📋 NSARA-Dx LAYER 2: THE AUDITOR")
+        print("  📋 PCA-MSE LAYER 2: THE AUDITOR")
         print("  (Structured Compliance Audit Trail)")
         print("=" * 80)
         print()
@@ -107,7 +107,7 @@ def print_nsara_dx_output(result: dict, verbose: bool = True) -> None:
 def print_market_event_demo(client: dict, portfolio: dict) -> None:
     """Run a market event simulation for demo purposes."""
     print("\n" + "=" * 80)
-    print("  🌍 NSARA-Dx MODULE 5: CONTINUOUS MONITORING AGENT")
+    print("  🌍 PCA-MSE MODULE 5: CONTINUOUS MONITORING AGENT")
     print("  (Market Event Simulation)")
     print("=" * 80)
 
@@ -122,18 +122,18 @@ def print_market_event_demo(client: dict, portfolio: dict) -> None:
 
 
 def run_single_client(client: dict, verbose: bool = True) -> dict:
-    """Run the full NSARA-Dx pipeline for a single client."""
+    """Run the full PCA-MSE pipeline for a single client."""
     print(f"\n{'🔹' * 40}")
     print(f"  Processing: {client.get('name', 'Unknown Client')}")
     print(f"  {client.get('description', '')}")
     print(f"  Literacy Level: {client.get('literacy_level', 3)}/5")
     print(f"{'🔹' * 40}")
 
-    # Run agent (now includes NSARA-Dx nodes)
+    # Run agent (now includes PCA-MSE nodes)
     result = run_agent(client)
 
     if verbose:
-        # Print reasoning trace (includes NSARA-Dx steps)
+        # Print reasoning trace (includes PCA-MSE steps)
         print_reasoning_trace(result)
 
         # Print plan summary
@@ -145,8 +145,8 @@ def run_single_client(client: dict, verbose: bool = True) -> dict:
             print(generate_shap_explanation_text(shap))
             print()
 
-        # Print NSARA-Dx outputs (Modules 3 & 4)
-        print_nsara_dx_output(result, verbose)
+        # Print PCA-MSE outputs (Modules 3 & 4)
+        print_PCA_dx_output(result, verbose)
 
         # Print Market Event Demo (Module 5)
         if result.get("portfolio_allocation"):
@@ -157,7 +157,7 @@ def run_single_client(client: dict, verbose: bool = True) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="NSARA-Dx Financial Advisor — CLI Demo"
+        description="PCA-MSE Financial Advisor — CLI Demo"
     )
     parser.add_argument(
         "--client",
@@ -175,7 +175,7 @@ def main():
     personas = load_personas()
 
     print("\n" + "=" * 80)
-    print("  🤖 NSARA-Dx: Neuro-Symbolic Agentic Robo-Advisor")
+    print("  🤖 PCA-MSE: Predictive & Compliant Agent")
     print("  with Dual-Layer Explainability")
     print("  ─────────────────────────────────────────────────")
     print("  Explainable AI for Financial Advisory")
@@ -201,7 +201,7 @@ def main():
 
         # Summary table
         print("\n" + "=" * 80)
-        print("  📊 NSARA-Dx SUMMARY: All Client Plans")
+        print("  📊 PCA-MSE SUMMARY: All Client Plans")
         print("=" * 80)
         print(f"  {'Client':<30} {'Risk':<18} {'Success%':>9} {'Compliance':>12} {'Rating':>10}")
         print(f"  {'─' * 82}")

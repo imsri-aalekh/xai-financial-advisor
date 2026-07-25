@@ -1,7 +1,7 @@
 """
 Layer 1: The Educator — LLM-Powered Natural Language Explanations
 ==================================================================
-NSARA-Dx Module 4a. Translates symbolic rule traces and portfolio
+PCA-MSE Module 4a. Translates symbolic rule traces and portfolio
 decisions into personalized, educational natural language advice.
 
 This directly addresses:

@@ -1,7 +1,7 @@
 """
 Market Event Simulator & Proactive Explainer
 ==============================================
-NSARA-Dx Module 5. Simulates market events and generates proactive
+PCA-MSE Module 5. Simulates market events and generates proactive
 explanations — notifying users BEFORE portfolio actions rather
 than justifying them AFTER the fact.
 

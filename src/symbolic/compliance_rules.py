@@ -5,7 +5,7 @@ Defines financial advisory rules as explicit IF-THEN structures.
 Each rule has a unique ID, human-readable description, condition
 function, and regulatory reference.
 
-This is the "Guardrails" layer of NSARA-Dx (Module 3).
+This is the "Guardrails" layer of PCA-MSE (Module 3).
 Unlike post-hoc SHAP/LIME explanations, these rules are
 intrinsically explainable — the explanation IS the rule itself.
 

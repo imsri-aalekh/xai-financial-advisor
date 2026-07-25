@@ -40,9 +40,28 @@ def _should_continue_after_analysis(state: dict[str, Any]) -> str:
     return "risk_assessment"
 
 
+def _should_recalibrate(state: dict[str, Any]) -> str:
+    """
+    Conditional edge after symbolic validation (PCA-MSE Module 3).
+
+    Implements the Reject & Recalibrate loop:
+    - If needs_recalibration is True → route back to allocation for correction
+    - If needs_recalibration is False → proceed to dual-layer explanation
+    """
+    if state.get("needs_recalibration", False):
+        return "recalibrate"
+    return "explain"
+
+
 def build_graph() -> StateGraph:
     """
     Build and compile the financial advisor agent graph.
+
+    Graph topology (with Reject & Recalibrate loop):
+        [analyze_client] → [risk_assessment] → [allocation]
+            → [retirement_projection] → [tax_analysis] → [synthesize_plan]
+            → [symbolic_validation] ─┬→ [dual_layer_explanation] → END
+                                     └→ [allocation] (recalibrate loop)
 
     Returns:
         Compiled LangGraph StateGraph ready for invocation.
@@ -57,7 +76,7 @@ def build_graph() -> StateGraph:
     workflow.add_node("retirement_projection", retirement_node)
     workflow.add_node("tax_analysis", tax_node)
     workflow.add_node("synthesize_plan", synthesize_plan_node)
-    # NSARA-Dx Nodes (Module 3 & 4)
+    # PCA-MSE Nodes (Module 3 & 4)
     workflow.add_node("symbolic_validation", symbolic_validation_node)
     workflow.add_node("dual_layer_explanation", explanation_node)
 
@@ -75,14 +94,25 @@ def build_graph() -> StateGraph:
         },
     )
 
-    # Sequential pipeline (original + NSARA-Dx extension)
+    # Sequential pipeline (original + PCA-MSE extension)
     workflow.add_edge("risk_assessment", "allocation")
     workflow.add_edge("allocation", "retirement_projection")
     workflow.add_edge("retirement_projection", "tax_analysis")
     workflow.add_edge("tax_analysis", "synthesize_plan")
-    # NSARA-Dx: Symbolic validation → Dual-layer explanation
+
+    # PCA-MSE: Symbolic validation with Reject & Recalibrate loop
     workflow.add_edge("synthesize_plan", "symbolic_validation")
-    workflow.add_edge("symbolic_validation", "dual_layer_explanation")
+
+    # Conditional: recalibrate or proceed to explanation
+    workflow.add_conditional_edges(
+        "symbolic_validation",
+        _should_recalibrate,
+        {
+            "recalibrate": "allocation",   # Loop back for correction
+            "explain": "dual_layer_explanation",  # Proceed to XAI
+        },
+    )
+
     workflow.add_edge("dual_layer_explanation", END)
 
     # ── Compile ───────────────────────────────────────────────────────────
@@ -103,7 +133,7 @@ def run_agent(client_profile: dict[str, Any]) -> dict[str, Any]:
     """
     graph = build_graph()
 
-    # Initialize state (extended with NSARA-Dx fields)
+    # Initialize state (extended with PCA-MSE fields)
     initial_state: AgentState = {
         "client": client_profile,
         "reasoning_trace": [],
@@ -112,13 +142,18 @@ def run_agent(client_profile: dict[str, Any]) -> dict[str, Any]:
         "reflexion_memory": [],
         "evaluation_score": 0.0,
         "error": None,
-        # NSARA-Dx fields
+        # PCA-MSE fields
         "symbolic_trace": [],
         "compliance_report": {},
         "educator_explanation": "",
         "auditor_log": [],
         "market_events": [],
         "proactive_alerts": [],
+        # PCA-MSE: Reject & Recalibrate loop
+        "recalibration_count": 0,
+        "max_recalibrations": 3,
+        "needs_recalibration": False,
+        "recalibration_history": [],
     }
 
     # Execute graph

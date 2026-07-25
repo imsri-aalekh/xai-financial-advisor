@@ -1,26 +1,26 @@
-# Thesis Proposal: Neuro-Symbolic Agentic Robo-Advisor with Dual-Layer Explainability (NSARA-Dx)
+# Thesis Proposal: Predictive & Compliant Agent with Multi-Stakeholder Explainability (PCA-MSE)
 
 ## A Novel Architecture for Explainable AI in Financial Advisory
 
 > [!IMPORTANT]
-> **Thesis Framing Note**: The registered topic remains **"Explainable AI for Financial Advisory"**. NSARA-Dx is the **novel contribution/proposed solution** within this topic — not a topic change. In the thesis, frame it as: *"This thesis investigates the application of Explainable AI in Financial Advisory. Through an extensive literature survey of 25 recent papers (2024–2026), we identify 7 critical research gaps in the current state of the art. To address these gaps, we propose NSARA-Dx (Neuro-Symbolic Agentic Robo-Advisor with Dual-Layer Explainability) — a novel architecture that provides intrinsically explainable financial advisory through a dual-layer output system serving both retail investors and regulatory auditors."*
+> **Thesis Framing Note**: The registered topic remains **"Explainable AI for Financial Advisory"**. PCA-MSE is the **novel contribution/proposed solution** within this topic — not a topic change. In the thesis, frame it as: *"This thesis investigates the application of Explainable AI in Financial Advisory. Through an extensive literature survey of 25 recent papers (2024–2026), we identify 7 critical research gaps in the current state of the art. To address these gaps, we propose PCA-MSE (Predictive & Compliant Agent with Multi-Stakeholder Explainability) — a novel architecture that provides intrinsically explainable financial advisory through a dual-layer output system serving both retail investors and regulatory auditors."*
 
 ---
 
 ## 1. Problem Statement
 
-The Literature Survey (25 papers, 2024–2026) identified **7 critical research gaps** in the current state of Explainable AI for Financial Advisory. Despite the volume of research in this space (~12,800 results on Google Scholar), no existing system simultaneously addresses these gaps. This thesis proposes **NSARA-Dx** as a unified architectural solution.
+The Literature Survey (25 papers, 2024–2026) identified **7 critical research gaps** in the current state of Explainable AI for Financial Advisory. Despite the volume of research in this space (~12,800 results on Google Scholar), no existing system simultaneously addresses these gaps. This thesis proposes **PCA-MSE** as a unified architectural solution.
 
 ### 1.1 Summary of Gaps Addressed
 
-| Gap # | Gap from Literature Survey | How NSARA-Dx Addresses It |
+| Gap # | Gap from Literature Survey | How PCA-MSE Addresses It |
 |-------|---------------------------|--------------------------|
 | **Gap 1** | **Expertise Mismatch** — XAI outputs (SHAP charts, feature weights) are designed for engineers, not retail investors | Layer 1 (The Educator) uses an LLM to translate symbolic logic decisions into personalized, plain-language financial advice |
 | **Gap 2** | **Single-Audience Explanations** — Systems serve either the regulator OR the user, never both | Dual-Layer architecture simultaneously produces educational advice (Layer 1) AND deterministic audit trails (Layer 2) from a single engine |
 | **Gap 3** | **Post-Hoc Limitations** — SHAP/LIME are bolt-on approximations unreliable under collinearity | The Symbolic Logic Layer provides **intrinsic, built-in explainability** — decisions are deterministic rules, not post-hoc approximations |
 | **Gap 4** | **Static Explanations for Dynamic Markets** — One-time justifications that don't adapt | The Continuous Monitoring Agent streams real-time narrative explanations tied to macroeconomic events as they unfold |
 | **Gap 5** | **Explainability for Agentic Multi-Step AI** — No method to explain chains of autonomous decisions | Each step in the agentic workflow logs its own symbolic reasoning trace, creating a per-step audit trail rather than a single summary |
-| **Gap 6** | **The Accuracy-Explainability-Compliance Trilemma** — Optimizing all three simultaneously is unsolved | The neuro-symbolic separation allows the neural layer to maximize accuracy while the symbolic layer independently guarantees compliance and explainability |
+| **Gap 6** | **The Accuracy-Explainability-Compliance Trilemma** — Optimizing all three simultaneously is unsolved | The Predictive & Compliant separation allows the neural layer to maximize accuracy while the symbolic layer independently guarantees compliance and explainability |
 | **Gap 7** | **Absence of Educational XAI** — No system uses explanations to improve user financial literacy over time | Layer 1 includes an Adaptive Literacy Module that tracks user comprehension and progressively deepens explanations |
 
 ---
@@ -29,27 +29,27 @@ The Literature Survey (25 papers, 2024–2026) identified **7 critical research 
 
 This thesis makes the following **novel contributions** to the field of Explainable AI for Financial Advisory:
 
-### Contribution 1: Neuro-Symbolic Decoupling for the Trilemma
-Rather than a single model forced to balance accuracy, compliance, and explainability (the trilemma identified by Evite et al., 2026 — Paper 9), NSARA-Dx **decouples** these concerns:
+### Contribution 1: Predictive & Compliant Decoupling for the Trilemma
+Rather than a single model forced to balance accuracy, compliance, and explainability (the trilemma identified by Evite et al., 2026 — Paper 9), PCA-MSE **decouples** these concerns:
 - The **Neural Layer** is free to maximize predictive accuracy using the most powerful available model (Transformers, deep reinforcement learning) because it is *never directly exposed* to the end user or regulator.
 - The **Symbolic Logic Layer** independently enforces compliance and generates explainable decision traces, acting as a deterministic filter.
 - This decoupling means improvements to neural accuracy **never degrade** explainability or compliance, resolving the trilemma architecturally rather than algorithmically.
 
 ### Contribution 2: Dual-Layer Explainability (Dx)
-No existing system (per Wilson 2025 — Paper 5, who identifies 6 underserved stakeholder groups) provides parallel explanations to multiple audiences from a single architecture. NSARA-Dx produces:
+No existing system (per Wilson 2025 — Paper 5, who identifies 6 underserved stakeholder groups) provides parallel explanations to multiple audiences from a single architecture. PCA-MSE produces:
 - **Layer 1 (The Educator)**: LLM-generated, personalized, educational natural language for retail investors.
 - **Layer 2 (The Auditor)**: Deterministic, immutable, mathematically verifiable rule-execution logs for compliance officers and regulators under the EU AI Act.
 
 Both layers are generated from the **same** symbolic logic trace — ensuring consistency between what the user is told and what the regulator can audit.
 
 ### Contribution 3: Adaptive Financial Literacy Feedback Loop
-No reviewed paper implements a system where explanations improve user financial literacy over time (Gap 7). NSARA-Dx's Layer 1 includes an **Adaptive Literacy Module** that:
+No reviewed paper implements a system where explanations improve user financial literacy over time (Gap 7). PCA-MSE's Layer 1 includes an **Adaptive Literacy Module** that:
 - Tracks the user's comprehension level based on engagement signals (questions asked, explanation depth requested, quiz responses).
 - Progressively increases the sophistication of explanations as the user's literacy improves.
 - Over time, the system creates a measurable improvement in the user's financial decision-making capability — a testable hypothesis for the thesis.
 
 ### Contribution 4: Per-Step Agentic Explainability
-Addressing Gap 5 (explainability for multi-step agentic AI), each autonomous step in NSARA-Dx's workflow logs its own symbolic reasoning trace:
+Addressing Gap 5 (explainability for multi-step agentic AI), each autonomous step in PCA-MSE's workflow logs its own symbolic reasoning trace:
 - **Step 1: Research** — "Scanned 847 news articles; identified 3 macroeconomic events affecting your sector allocation."
 - **Step 2: Analyze** — "Rule R-17 triggered: Your risk tolerance prohibits >15% exposure to emerging markets."
 - **Step 3: Recommend** — "Rebalancing 5% from EM equities to investment-grade bonds, matching your retirement timeline."
@@ -63,7 +63,7 @@ This contrasts with existing systems that provide only a single post-hoc summary
 
 ### 3.1 System Overview
 
-NSARA-Dx consists of **five interconnected modules**:
+PCA-MSE consists of **five interconnected modules**:
 
 1. **Data Ingestion Layer** — Multi-source data pipeline (market data, news/sentiment, user profile, regulatory rules)
 2. **Neural Prediction Engine** — Deep learning model for market prediction and asset weight generation
@@ -73,9 +73,9 @@ NSARA-Dx consists of **five interconnected modules**:
 
 ### 3.2 Architecture Diagram
 
-![NSARA-Dx Architecture Diagram](/Users/aalekhmacbook/Documents/Dissertation/xai-financial-advisor/docs/v2/nsara_dx_architecture.png)
+![PCA-MSE Architecture Diagram](/Users/aalekhmacbook/Documents/Dissertation/xai-financial-advisor/docs/v2/PCA_dx_architecture.png)
 
-**Figure 1**: Complete architecture of the NSARA-Dx system showing all 5 modules — from Data Ingestion through the Neural Prediction Engine and Symbolic Logic Engine (with its Reject & Recalibrate feedback loop), branching into the Dual-Layer Explainability Module (Layer 1: The Educator for retail investors, Layer 2: The Auditor for regulators), and the Continuous Monitoring Agent that provides real-time proactive explanations.
+**Figure 1**: Complete architecture of the PCA-MSE system showing all 5 modules — from Data Ingestion through the Neural Prediction Engine and Symbolic Logic Engine (with its Reject & Recalibrate feedback loop), branching into the Dual-Layer Explainability Module (Layer 1: The Educator for retail investors, Layer 2: The Auditor for regulators), and the Continuous Monitoring Agent that provides real-time proactive explanations.
 
 ### 3.3 Module Descriptions
 
@@ -91,7 +91,7 @@ NSARA-Dx consists of **five interconnected modules**:
 - Incorporates attention-based sentiment scoring (Paper 15, Manikrao et al.) for intrinsic feature-level interpretability even within the neural component.
 
 #### Module 3: Symbolic Logic Engine
-This is the core innovation that differentiates NSARA-Dx from all 25 reviewed papers.
+This is the core innovation that differentiates PCA-MSE from all 25 reviewed papers.
 
 - **Rule-Based Constraint Checker**: Encodes hard financial rules — e.g., "If user age > 55 AND risk_tolerance = low, THEN max_equity_allocation <= 40%."
 - **Regulatory Compliance Validator**: Checks every recommendation against codified legal requirements. Produces a pass/fail verdict with the specific rule invoked (addressing Paper 8, Bhattacharya's "algorithmic accountability").
@@ -150,9 +150,9 @@ Addressing Gap 4 (static explanations for dynamic markets):
 
 ## 4. Mapping to Existing Literature
 
-The table below maps each NSARA-Dx module to the specific papers from the Literature Survey that motivated its design:
+The table below maps each PCA-MSE module to the specific papers from the Literature Survey that motivated its design:
 
-| NSARA-Dx Module | Inspired By (Paper #) | What We Improve Upon |
+| PCA-MSE Module | Inspired By (Paper #) | What We Improve Upon |
 |---|---|---|
 | Neural Prediction Engine | Paper 14 (Calik), Paper 15 (Manikrao) | We use their Transformer+attention approach but decouple it from the explanation layer |
 | Symbolic Logic Engine | Paper 21 (Rogers), Paper 8 (Bhattacharya) | Rogers proposes built-in XAI but has no implementation; we provide a concrete architecture |
@@ -167,7 +167,7 @@ The table below maps each NSARA-Dx module to the specific papers from the Litera
 
 ## 5. Evaluation Strategy
 
-To validate NSARA-Dx, the thesis will employ the following evaluation framework:
+To validate PCA-MSE, the thesis will employ the following evaluation framework:
 
 ### 5.1 Quantitative Metrics
 | Metric | Target | Measurement Method |
@@ -175,7 +175,7 @@ To validate NSARA-Dx, the thesis will employ the following evaluation framework:
 | **Portfolio Accuracy** | Sharpe ratio >= comparable robo-advisors | Backtesting on 5-year historical data |
 | **Compliance Rate** | 100% rule adherence | Automated verification against codified rule base |
 | **Explanation Fidelity** | Layer 2 trace exactly matches executed logic | Deterministic verification (no approximation) |
-| **User Trust Score** | Statistically significant improvement over baseline | A/B testing with user cohorts (SHAP-only vs. NSARA-Dx) |
+| **User Trust Score** | Statistically significant improvement over baseline | A/B testing with user cohorts (SHAP-only vs. PCA-MSE) |
 
 ### 5.2 Qualitative Metrics
 | Metric | Target | Measurement Method |
@@ -192,7 +192,7 @@ To validate NSARA-Dx, the thesis will employ the following evaluation framework:
 | Black-Box + SHAP (Most reviewed papers) | High | Low | Medium (post-hoc) | No | No | No |
 | Rule-Based Only (Legacy systems) | Low | High | High | No | No | No |
 | LLM-Only (Paper 17, Fieberg) | Medium | Low | Low | No | No | No |
-| **NSARA-Dx (This Thesis)** | **High** | **High** | **High (built-in)** | **Yes** | **Yes** | **Yes** |
+| **PCA-MSE (This Thesis)** | **High** | **High** | **High (built-in)** | **Yes** | **Yes** | **Yes** |
 
 ---
 
@@ -202,11 +202,11 @@ This is the direct answer to the evaluator's challenge:
 
 1. **The wheel exists but it's broken.** The literature survey demonstrates that 70%+ of existing systems rely on post-hoc SHAP/LIME — techniques that Paper 12 (Salih) proves are unreliable under financial data collinearity and Paper 21 (Rogers) calls fundamentally inferior to built-in explainability. We are not reinventing the wheel — we are **replacing a broken wheel with a better one**.
 
-2. **No unified solution exists.** Of the 25 reviewed papers, each addresses 1–2 gaps. No paper addresses more than 2 simultaneously. NSARA-Dx is the first architecture designed to address **all 7 identified gaps** in a single, cohesive system.
+2. **No unified solution exists.** Of the 25 reviewed papers, each addresses 1–2 gaps. No paper addresses more than 2 simultaneously. PCA-MSE is the first architecture designed to address **all 7 identified gaps** in a single, cohesive system.
 
-3. **The gap is in the architecture, not the components.** Transformers exist. SHAP exists. LLMs exist. Knowledge graphs exist. But no one has combined them in a neuro-symbolic, dual-layer, agentic architecture specifically designed for financial advisory. **The novelty is in the integration and the architecture, not in the individual building blocks.**
+3. **The gap is in the architecture, not the components.** Transformers exist. SHAP exists. LLMs exist. Knowledge graphs exist. But no one has combined them in a Predictive & Compliant, dual-layer, agentic architecture specifically designed for financial advisory. **The novelty is in the integration and the architecture, not in the individual building blocks.**
 
-4. **Directly motivated by the most recent literature.** Every design decision in NSARA-Dx traces back to a specific paper and a specific gap from the 2024–2026 literature. This is not speculation — it is a **systematically derived** research contribution.
+4. **Directly motivated by the most recent literature.** Every design decision in PCA-MSE traces back to a specific paper and a specific gap from the 2024–2026 literature. This is not speculation — it is a **systematically derived** research contribution.
 
 ---
 

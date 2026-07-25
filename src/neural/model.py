@@ -1,8 +1,8 @@
 """
 Neural Prediction Engine — Gradient Boosting Models
 =====================================================
-NSARA-Dx Module 2. Provides the "Neural" component of the
-neuro-symbolic architecture.
+PCA-MSE Module 2. Provides the "Neural" component of the
+Predictive & Compliant architecture.
 
 Two models:
     1. Risk Score Model: GradientBoostingRegressor
@@ -16,7 +16,7 @@ tools. The key insight: the ML models learn the general patterns but
 may occasionally produce non-compliant allocations — the Symbolic
 Rule Engine (Module 3) catches these violations.
 
-This creates the genuine neuro-symbolic loop:
+This creates the genuine Predictive & Compliant loop:
     Neural proposes → Symbolic validates → Reject & Recalibrate
 
 References:

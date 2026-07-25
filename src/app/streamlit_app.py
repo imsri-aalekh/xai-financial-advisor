@@ -1,10 +1,10 @@
 """
-NSARA-Dx Streamlit Dashboard
+PCA-MSE Streamlit Dashboard
 ==============================
-Interactive web application for the NSARA-Dx Financial Advisor.
+Interactive web application for the PCA-MSE Financial Advisor.
 Provides a professional dashboard with:
 1. Client intake form with literacy level selector
-2. Agent reasoning trace viewer (8 steps including NSARA-Dx)
+2. Agent reasoning trace viewer (8 steps including PCA-MSE)
 3. Financial plan summary
 4. SHAP explainability visualizations
 5. Portfolio allocation charts
@@ -39,7 +39,7 @@ from src.config import SYNTHETIC_DATA_DIR, ASSET_PARAMS
 
 # ─── Page Configuration ──────────────────────────────────────────────────────
 st.set_page_config(
-    page_title="NSARA-Dx Financial Advisor",
+    page_title="PCA-MSE Financial Advisor",
     page_icon="🧠",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -74,7 +74,7 @@ st.markdown("""
         margin-top: 0.5rem;
         font-size: 0.95rem;
     }
-    .main-header .nsara-badge {
+    .main-header .PCA-badge {
         display: inline-block;
         background: linear-gradient(90deg, #7b2ff7, #00d2ff);
         color: white;
@@ -124,7 +124,7 @@ st.markdown("""
         border-radius: 0 8px 8px 0;
         font-size: 0.9rem;
     }
-    .reasoning-step.nsara-step {
+    .reasoning-step.PCA-step {
         border-left-color: #00d2ff;
     }
     .reasoning-step .step-header {
@@ -134,7 +134,7 @@ st.markdown("""
         text-transform: uppercase;
         letter-spacing: 0.5px;
     }
-    .reasoning-step.nsara-step .step-header { color: #00d2ff; }
+    .reasoning-step.PCA-step .step-header { color: #00d2ff; }
     .reasoning-step .thought { color: #58a6ff; }
     .reasoning-step .action { color: #f0883e; }
     .reasoning-step .observation { color: #3fb950; }
@@ -261,7 +261,7 @@ st.markdown("""
         color: #e0e0ff;
     }
     .graph-node.active { border-color: #3fb950; box-shadow: 0 0 12px rgba(63, 185, 80, 0.3); }
-    .graph-node.nsara { border-color: #00d2ff; box-shadow: 0 0 12px rgba(0, 210, 255, 0.3); }
+    .graph-node.PCA { border-color: #00d2ff; box-shadow: 0 0 12px rgba(0, 210, 255, 0.3); }
     .graph-arrow { color: #7b2ff7; font-size: 1.2rem; margin: 0 0.2rem; }
 
     div[data-testid="stSidebar"] {
@@ -348,9 +348,9 @@ with st.sidebar:
         value=client.get("debt_total", 0), step=5000
     )
 
-    # ── NSARA-Dx: Literacy Level ──────────────────────────────────────────
+    # ── PCA-MSE: Literacy Level ──────────────────────────────────────────
     st.markdown("---")
-    st.markdown("### 🧠 NSARA-Dx Settings")
+    st.markdown("### 🧠 PCA-MSE Settings")
     literacy_level = st.slider(
         "Financial Literacy Level",
         1, 5,
@@ -373,10 +373,10 @@ with st.sidebar:
 # Header
 st.markdown("""
 <div class="main-header">
-    <h1>🧠 NSARA-Dx Financial Advisor</h1>
-    <p>Neuro-Symbolic Agentic Robo-Advisor with Dual-Layer Explainability</p>
+    <h1>🧠 PCA-MSE Financial Advisor</h1>
+    <p>Predictive & Compliant Agent with Multi-Stakeholder Explainability</p>
     <p style="font-size: 0.8rem; color: #6666aa;">Aalekh Srivastava | BITS Pilani WILP | M.Tech AI & ML Dissertation</p>
-    <span class="nsara-badge">NSARA-Dx v2.0 — Dual-Layer XAI</span>
+    <span class="PCA-badge">PCA-MSE v2.0 — Dual-Layer XAI</span>
 </div>
 """, unsafe_allow_html=True)
 
@@ -405,7 +405,7 @@ if run_button:
     }
 
     # Run agent with spinner
-    with st.spinner("🧠 NSARA-Dx agent is reasoning through your financial plan..."):
+    with st.spinner("🧠 PCA-MSE agent is reasoning through your financial plan..."):
         result = run_agent(client_profile)
 
     plan = result.get("final_plan", {})
@@ -566,9 +566,9 @@ if run_button:
     st.markdown("---")
 
     # ══════════════════════════════════════════════════════════════════════
-    # ── NSARA-Dx DUAL-LAYER EXPLAINABILITY (MODULE 4) ─────────────────────
+    # ── PCA-MSE DUAL-LAYER EXPLAINABILITY (MODULE 4) ─────────────────────
     # ══════════════════════════════════════════════════════════════════════
-    st.markdown("## 🎓 NSARA-Dx Dual-Layer Explainability")
+    st.markdown("## 🎓 PCA-MSE Dual-Layer Explainability")
     st.caption("Toggle between **Investor View** (Layer 1: The Educator) and **Auditor View** (Layer 2: The Auditor)")
 
     layer_tab1, layer_tab2 = st.tabs([
@@ -674,6 +674,55 @@ if run_button:
             """, unsafe_allow_html=True)
 
     st.markdown("---")
+
+    # ══════════════════════════════════════════════════════════════════════
+    # ── RECALIBRATION HISTORY (REJECT & RECALIBRATE LOOP) ─────────────────
+    # ══════════════════════════════════════════════════════════════════════
+    recal_count = result.get("recalibration_count", 0)
+    recal_history = result.get("recalibration_history", [])
+
+    if recal_count > 0 or recal_history:
+        st.markdown("### 🔄 Reject & Recalibrate Loop History")
+        st.caption("PCA-MSE feedback loop: the Symbolic Engine rejected non-compliant portfolios and triggered automatic corrections.")
+
+        col_rc1, col_rc2, col_rc3 = st.columns(3)
+        with col_rc1:
+            st.metric("Recalibration Loops", recal_count)
+        with col_rc2:
+            st.metric("Final Verdict",
+                       result.get("compliance_report", {}).get("overall_verdict", "UNKNOWN"))
+        with col_rc3:
+            max_recal = result.get("max_recalibrations", 3)
+            st.metric("Safety Budget", f"{recal_count}/{max_recal} used")
+
+        for entry in recal_history:
+            attempt = entry.get("attempt", "?")
+            violations = ", ".join(entry.get("violations", []))
+            verdict = entry.get("verdict", "")
+            snapshot = entry.get("portfolio_snapshot", {})
+
+            if "REJECTED" in verdict:
+                icon = "🔴"
+                card_style = "border-left: 4px solid #f85149;"
+            else:
+                icon = "🟢"
+                card_style = "border-left: 4px solid #3fb950;"
+
+            snapshot_display = ""
+            if snapshot:
+                eq = snapshot.get("us_stocks", 0) + snapshot.get("intl_stocks", 0)
+                snapshot_display = f"<br><span style='color:#6666aa;font-size:0.8rem;'>Portfolio: Equity {eq*100:.1f}%</span>"
+
+            st.markdown(f"""
+            <div style="background:#1a1a2e;padding:1rem;border-radius:8px;margin-bottom:0.5rem;{card_style}">
+                <span style="font-weight:600;">{icon} Attempt #{attempt}</span>
+                <span style="color:#c8d6e5;margin-left:0.5rem;">Violations: {violations}</span>
+                <br><span style="color:#f0883e;font-size:0.85rem;">{verdict}</span>
+                {snapshot_display}
+            </div>
+            """, unsafe_allow_html=True)
+
+        st.markdown("---")
 
     # ══════════════════════════════════════════════════════════════════════
     # ── MARKET EVENT SIMULATION (MODULE 5) ────────────────────────────────
@@ -846,10 +895,10 @@ if run_button:
     st.markdown("---")
 
     # ── LangGraph Architecture ────────────────────────────────────────────
-    with st.expander("🏗 Agent Architecture (NSARA-Dx LangGraph)", expanded=False):
+    with st.expander("🏗 Agent Architecture (PCA-MSE LangGraph)", expanded=False):
         st.markdown("""
         <div style="text-align: center; padding: 1.5rem 0;">
-            <p style="color: #8888aa; margin-bottom: 1rem;">NSARA-Dx Stateful Directed Graph — 8 Nodes, Conditional Edges</p>
+            <p style="color: #8888aa; margin-bottom: 1rem;">PCA-MSE Stateful Directed Graph — 8 Nodes, Conditional Edges + Reject & Recalibrate Loop</p>
             <div style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.3rem;">
                 <span class="graph-node" style="border-color: #00d2ff;">📥 START</span>
                 <span class="graph-arrow">→</span>
@@ -865,31 +914,37 @@ if run_button:
                 <span class="graph-arrow">→</span>
                 <span class="graph-node active">📋 Plan Synthesis</span>
                 <span class="graph-arrow">→</span>
-                <span class="graph-node nsara">⚖️ Symbolic Validation</span>
+                <span class="graph-node PCA">⚖️ Symbolic Validation</span>
                 <span class="graph-arrow">→</span>
-                <span class="graph-node nsara">🎓 Dual-Layer XAI</span>
+                <span class="graph-node PCA">🎓 Dual-Layer XAI</span>
                 <span class="graph-arrow">→</span>
                 <span class="graph-node" style="border-color: #f85149;">🏁 END</span>
+            </div>
+            <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(248, 81, 73, 0.1); border: 1px dashed #f85149; border-radius: 8px; display: inline-block;">
+                <span style="color: #f85149; font-weight: 600;">🔄 Reject & Recalibrate:</span>
+                <span style="color: #c8d6e5;"> ⚖️ Symbolic Validation </span>
+                <span style="color: #f85149;">→ violation? →</span>
+                <span style="color: #c8d6e5;"> 💰 Asset Allocator (max 3 loops)</span>
             </div>
             <p style="color: #6666aa; font-size: 0.8rem; margin-top: 1rem;">
                 Each node follows the <strong style="color: #7b2ff7;">ReAct</strong> pattern:
                 💭 Thought → ⚡ Action → 👁 Observation
             </p>
             <p style="color: #00d2ff; font-size: 0.75rem;">
-                🔵 Cyan nodes = NSARA-Dx extensions (Modules 3 & 4)
+                🔵 Cyan nodes = PCA-MSE extensions (Modules 3 & 4) | 🔴 Red dashed = Feedback Loop
             </p>
         </div>
         """, unsafe_allow_html=True)
 
     # ── Agent Reasoning Trace ─────────────────────────────────────────────
-    with st.expander("🧠 Agent Reasoning Trace (ReAct Steps — including NSARA-Dx)", expanded=False):
+    with st.expander("🧠 Agent Reasoning Trace (ReAct Steps — including PCA-MSE)", expanded=False):
         for step in result.get("reasoning_trace", []):
-            is_nsara = "NSARA" in step.get("name", "")
-            step_class = "reasoning-step nsara-step" if is_nsara else "reasoning-step"
-            nsara_badge = ' <span style="background:#00d2ff;color:#0d1117;padding:0.1rem 0.4rem;border-radius:4px;font-size:0.65rem;font-weight:700;">NSARA-Dx</span>' if is_nsara else ""
+            is_PCA = "PCA" in step.get("name", "")
+            step_class = "reasoning-step PCA-step" if is_PCA else "reasoning-step"
+            PCA_badge = ' <span style="background:#00d2ff;color:#0d1117;padding:0.1rem 0.4rem;border-radius:4px;font-size:0.65rem;font-weight:700;">PCA-MSE</span>' if is_PCA else ""
             st.markdown(f"""
             <div class="{step_class}">
-                <div class="step-header">Step {step['step']}: {step['name']}{nsara_badge}</div>
+                <div class="step-header">Step {step['step']}: {step['name']}{PCA_badge}</div>
                 <p class="thought">💭 <strong>Thought:</strong> {step['thought']}</p>
                 <p class="action">⚡ <strong>Action:</strong> {step['action']}</p>
                 <p class="observation">👁 <strong>Observation:</strong> {step['observation']}</p>
@@ -905,13 +960,13 @@ else:
     # Landing state
     st.markdown("""
     <div style="text-align: center; padding: 4rem 2rem;">
-        <h2 style="color: #7b2ff7;">Welcome to NSARA-Dx</h2>
-        <p style="color: #00d2ff; font-size: 1rem;">Neuro-Symbolic Agentic Robo-Advisor with Dual-Layer Explainability</p>
+        <h2 style="color: #7b2ff7;">Welcome to PCA-MSE</h2>
+        <p style="color: #00d2ff; font-size: 1rem;">Predictive & Compliant Agent with Multi-Stakeholder Explainability</p>
         <p style="color: #8888aa; font-size: 1.1rem; max-width: 600px; margin: 1rem auto;">
             Select a client profile from the sidebar, adjust the
             <strong>Financial Literacy Level</strong>, then click
             <strong>"🚀 Generate Financial Plan"</strong> to see the
-            NSARA-Dx agent in action.
+            PCA-MSE agent in action.
         </p>
         <div style="display: flex; justify-content: center; gap: 1.5rem; margin-top: 2rem; flex-wrap: wrap;">
             <div class="metric-card" style="width: 180px;">
@@ -919,7 +974,7 @@ else:
                 <div class="value" style="font-size: 0.9rem;">ReAct + LangGraph</div>
             </div>
             <div class="metric-card" style="width: 180px; border-color: #00d2ff;">
-                <div class="label">NSARA-Dx</div>
+                <div class="label">PCA-MSE</div>
                 <div class="value" style="font-size: 0.9rem;">Dual-Layer XAI</div>
             </div>
             <div class="metric-card" style="width: 180px;">

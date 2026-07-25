@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-07-19T21:37:25.314390",
+  "metrics": {
+    "compliance_interception_rate": {
+      "total_tested": 500,
+      "ml_violations": 94,
+      "ml_compliant": 406,
+      "interception_rate": 18.8,
+      "interception_rate_label": "94/500 portfolios intercepted",
+      "violation_breakdown": {
+        "R-05": 86,
+        "R-03": 6,
+        "R-08": 2,
+        "R-01": 2
+      }
+    },
+    "recalibration_success_rate": {
+      "total_non_compliant_portfolios": 94,
+      "resolved_by_recalibration": 94,
+      "unresolved": 0,
+      "success_rate": 100.0
+    },
+    "shap_faithfulness_score": {
+      "total_tested": 100,
+      "faithful": 60,
+      "unfaithful": 40,
+      "faithfulness_score": 60.0
+    }
+  },
+  "ablation": {}
+}

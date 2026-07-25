@@ -1,7 +1,7 @@
 """
 Symbolic Rule Engine — Constraint Checker & Decision Logger
 ============================================================
-Core of NSARA-Dx Module 3. Evaluates every portfolio recommendation
+Core of PCA-MSE Module 3. Evaluates every portfolio recommendation
 against the codified compliance rule base, producing a deterministic,
 auditable trace of every rule evaluation.
 

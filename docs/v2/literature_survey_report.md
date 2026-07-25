@@ -28,7 +28,7 @@ The reviewed papers are organized into six thematic categories:
 3. Regulatory Compliance & Algorithmic Governance
 4. Post-Hoc Explainability Techniques (SHAP, LIME, Counterfactuals)
 5. LLMs & Generative AI for Financial Advisory
-6. Neuro-Symbolic, Agentic & Hybrid Architectures
+6. Predictive & Compliant, Agentic & Hybrid Architectures
 
 ---
 
@@ -330,7 +330,7 @@ The rapid rise of Large Language Models has introduced both powerful opportuniti
 
 ---
 
-### 2.6 Neuro-Symbolic, Agentic & Hybrid Architectures
+### 2.6 Predictive & Compliant, Agentic & Hybrid Architectures
 
 The frontier of XAI research in finance—combining neural learning with symbolic reasoning for inherent explainability.
 
@@ -484,7 +484,7 @@ The literature clearly demonstrates that Explainable AI for Financial Advisory i
 
 The most promising research direction for a novel thesis contribution lies at the intersection of these gaps:
 
-> **A neuro-symbolic, multi-stakeholder architecture that provides intrinsically explainable financial advisory with dual-layer outputs—one that educates the retail investor in plain language while simultaneously generating deterministic audit trails for regulatory compliance—and does so continuously across dynamic market conditions.**
+> **A Predictive & Compliant, multi-stakeholder architecture that provides intrinsically explainable financial advisory with dual-layer outputs—one that educates the retail investor in plain language while simultaneously generating deterministic audit trails for regulatory compliance—and does so continuously across dynamic market conditions.**
 
 This would address Gaps 1, 2, 3, 4, and 7 simultaneously, positioning the thesis as a genuine advancement over the current state of the art rather than an incremental contribution.
 
