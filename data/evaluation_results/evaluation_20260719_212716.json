@@ -1,0 +1,71 @@
+{
+  "timestamp": "2026-07-19T21:27:16.593927",
+  "metrics": {
+    "compliance_interception_rate": {
+      "total_tested": 100,
+      "ml_violations": 20,
+      "ml_compliant": 80,
+      "interception_rate": 20.0,
+      "interception_rate_label": "20/100 portfolios intercepted",
+      "violation_breakdown": {
+        "R-05": 18,
+        "R-03": 1,
+        "R-08": 1
+      }
+    },
+    "recalibration_success_rate": {
+      "total_non_compliant_portfolios": 20,
+      "resolved_by_recalibration": 20,
+      "unresolved": 0,
+      "success_rate": 100.0
+    },
+    "shap_faithfulness_score": {
+      "total_tested": 50,
+      "faithful": 32,
+      "unfaithful": 18,
+      "faithfulness_score": 64.0
+    }
+  },
+  "ablation": {
+    "full_pca_mse": {
+      "total_profiles": 50,
+      "compliant": 36,
+      "non_compliant": 14,
+      "compliance_rate": 72.0,
+      "avg_risk_score": 51.28,
+      "avg_explanation_length": 603.0,
+      "avg_processing_time_ms": 10.74,
+      "total_processing_time_s": 0.54
+    },
+    "ml_only": {
+      "total_profiles": 50,
+      "compliant": 50,
+      "non_compliant": 0,
+      "compliance_rate": 100.0,
+      "avg_risk_score": 51.28,
+      "avg_explanation_length": 0.0,
+      "avg_processing_time_ms": 0.77,
+      "total_processing_time_s": 0.04
+    },
+    "rules_only": {
+      "total_profiles": 50,
+      "compliant": 37,
+      "non_compliant": 13,
+      "compliance_rate": 74.0,
+      "avg_risk_score": 51.26,
+      "avg_explanation_length": 0.0,
+      "avg_processing_time_ms": 0.03,
+      "total_processing_time_s": 0.0
+    },
+    "no_educator": {
+      "total_profiles": 50,
+      "compliant": 36,
+      "non_compliant": 14,
+      "compliance_rate": 72.0,
+      "avg_risk_score": 51.28,
+      "avg_explanation_length": 0.0,
+      "avg_processing_time_ms": 0.78,
+      "total_processing_time_s": 0.04
+    }
+  }
+}
