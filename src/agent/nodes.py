@@ -58,12 +58,13 @@ def analyze_client_node(state: dict[str, Any]) -> dict[str, Any]:
     any recommendations."
     """
     client = state["client"]
+    pronouns = client.get("pronouns", {"subject": "They", "possessive": "their", "object": "them"})
 
     thought = (
         f"I have received a client profile for {client.get('name', 'Unknown')}. "
-        f"They are {client['age']} years old with an annual income of "
-        f"${client['income']:,.0f} and want to retire at age {client['retirement_age']}. "
-        f"I need to first assess their risk tolerance to determine the right "
+        f"{pronouns['subject']} {'is' if pronouns['subject'] != 'They' else 'are'} {client['age']} years old with an annual income of "
+        f"${client['income']:,.0f} and want{'s' if pronouns['subject'] != 'They' else ''} to retire at age {client['retirement_age']}. "
+        f"I need to first assess {pronouns['possessive'].lower()} risk tolerance to determine the right "
         f"investment strategy."
     )
 
@@ -476,12 +477,13 @@ def tax_node(state: dict[str, Any]) -> dict[str, Any]:
     """
     client = state["client"]
     allocation = state["portfolio_allocation"]
+    pronouns = client.get("pronouns", {"subject": "They", "possessive": "their", "object": "them"})
 
     thought = (
         f"Before finalizing the plan, I should analyze the tax implications. "
         f"{client.get('name', 'The client')} earns ${client['income']:,.0f}/year "
         f"(filing: {client.get('filing_status', 'single')}). I need to determine "
-        f"how tax-advantaged accounts can optimize their after-tax returns."
+        f"how tax-advantaged accounts can optimize {pronouns['possessive'].lower()} after-tax returns."
     )
 
     action = "Calling Tax Estimator with income and account details."
