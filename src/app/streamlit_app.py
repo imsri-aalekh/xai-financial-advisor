@@ -88,229 +88,283 @@ st.markdown("""
 
     .stApp {
         font-family: 'Inter', sans-serif;
+        background-color: #f8f9fa;
+        color: #333333;
     }
 
+    /* ── Light Sidebar ── */
+    div[data-testid="stSidebar"] {
+        background-color: #ffffff;
+        border-right: 1px solid #e9ecef;
+    }
+
+    /* ── Header ── */
     .main-header {
-        background: #161b22;
-        padding: 1.75rem 2.5rem;
+        background: #ffffff;
+        padding: 2rem 2.5rem;
         border-radius: 12px;
         margin-bottom: 2rem;
-        color: white;
-        border: 1px solid #30363d;
+        color: #333333;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        text-align: center;
     }
     .main-header h1 {
-        font-size: 1.75rem;
+        font-size: 2rem;
         font-weight: 700;
         margin: 0;
-        color: #e6edf3;
+        color: #0f295b;
     }
     .main-header p {
-        color: #8b949e;
-        margin-top: 0.4rem;
-        font-size: 0.9rem;
+        color: #6c757d;
+        margin-top: 0.5rem;
+        font-size: 1rem;
     }
     .main-header .version-tag {
         display: inline-block;
-        color: #8b949e;
-        border: 1px solid #30363d;
-        padding: 0.15rem 0.6rem;
-        border-radius: 6px;
-        font-size: 0.7rem;
-        font-weight: 500;
-        letter-spacing: 0.3px;
-        margin-top: 0.5rem;
+        color: #1cb78d;
+        background: #e8f8f3;
+        border: 1px solid #1cb78d;
+        padding: 0.2rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        margin-top: 0.75rem;
     }
 
+    /* ── Metric Cards ── */
     .metric-card {
-        background: #161b22;
+        background: #ffffff;
         padding: 1.25rem;
-        border-radius: 10px;
-        border: 1px solid #30363d;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
         text-align: center;
         transition: transform 0.2s, box-shadow 0.2s;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
     .metric-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
     }
     .metric-card .label {
-        color: #8888aa;
+        color: #6c757d;
         font-size: 0.75rem;
         text-transform: uppercase;
         letter-spacing: 1px;
         margin-bottom: 0.25rem;
+        font-weight: 600;
     }
     .metric-card .value {
-        color: #e0e0ff;
+        color: #0f295b;
         font-size: 1.6rem;
         font-weight: 700;
     }
     .metric-card .sub {
-        color: #6666aa;
+        color: #1cb78d;
         font-size: 0.8rem;
+        font-weight: 500;
         margin-top: 0.25rem;
     }
 
+    /* ── Reasoning Steps ── */
     .reasoning-step {
-        background: #0d1117;
-        border-left: 3px solid #7b2ff7;
-        padding: 1rem 1.25rem;
-        margin-bottom: 0.75rem;
+        background: #ffffff;
+        border-left: 4px solid #0f295b;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1rem;
         border-radius: 0 8px 8px 0;
-        font-size: 0.9rem;
+        font-size: 0.95rem;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        border: 1px solid #e9ecef;
+        border-left: 4px solid #0f295b;
     }
     .reasoning-step.PCA-step {
-        border-left-color: #00d2ff;
+        border-left-color: #1cb78d;
     }
     .reasoning-step .step-header {
-        color: #7b2ff7;
-        font-weight: 600;
-        font-size: 0.85rem;
+        color: #0f295b;
+        font-weight: 700;
+        font-size: 0.9rem;
         text-transform: uppercase;
         letter-spacing: 0.5px;
     }
-    .reasoning-step.PCA-step .step-header { color: #00d2ff; }
-    .reasoning-step .thought { color: #58a6ff; }
-    .reasoning-step .action { color: #f0883e; }
-    .reasoning-step .observation { color: #3fb950; }
+    .reasoning-step.PCA-step .step-header { color: #1cb78d; }
+    .reasoning-step .thought { color: #495057; }
+    .reasoning-step .action { color: #d97706; font-weight: 500; }
+    .reasoning-step .observation { color: #059669; font-weight: 500; }
 
-    .plan-rating-strong { color: #3fb950; font-size: 1.5rem; font-weight: 700; }
-    .plan-rating-moderate { color: #f0883e; font-size: 1.5rem; font-weight: 700; }
-    .plan-rating-risk { color: #f85149; font-size: 1.5rem; font-weight: 700; }
+    .plan-rating-strong { color: #059669; font-size: 1.5rem; font-weight: 700; }
+    .plan-rating-moderate { color: #d97706; font-size: 1.5rem; font-weight: 700; }
+    .plan-rating-risk { color: #dc2626; font-size: 1.5rem; font-weight: 700; }
 
     .recommendation-item {
-        background: #161b22;
-        padding: 0.75rem 1rem;
+        background: #ffffff;
+        padding: 1rem 1.25rem;
         border-radius: 8px;
-        margin-bottom: 0.5rem;
-        border: 1px solid #21262d;
-        font-size: 0.9rem;
-    }
-
-    .compliance-pass {
-        background: linear-gradient(135deg, #0d1f1d 0%, #0d1117 100%);
-        border: 1px solid #238636;
-        border-radius: 12px;
-        padding: 1rem 1.25rem;
-        margin-bottom: 0.5rem;
-    }
-    .compliance-fail {
-        background: linear-gradient(135deg, #1f0d0d 0%, #0d1117 100%);
-        border: 1px solid #f85149;
-        border-radius: 12px;
-        padding: 1rem 1.25rem;
-        margin-bottom: 0.5rem;
-    }
-    .compliance-warn {
-        background: linear-gradient(135deg, #1f1a0d 0%, #0d1117 100%);
-        border: 1px solid #f0883e;
-        border-radius: 12px;
-        padding: 1rem 1.25rem;
-        margin-bottom: 0.5rem;
-    }
-
-    .educator-box {
-        background: linear-gradient(135deg, #0d1525 0%, #0d1117 100%);
-        border: 2px solid #1565c0;
-        border-radius: 16px;
-        padding: 1.5rem 2rem;
-        font-size: 0.95rem;
-        line-height: 1.7;
-        color: #c8d6e5;
-    }
-    .auditor-box {
-        background: #0d1117;
-        border: 2px solid #d84315;
-        border-radius: 16px;
-        padding: 1.5rem 2rem;
-        font-family: 'Courier New', monospace;
-        font-size: 0.82rem;
-        line-height: 1.5;
-        color: #c8d6e5;
-    }
-
-    .cf-card {
-        background: linear-gradient(135deg, #0d1f1d 0%, #0d1117 100%);
-        border: 1px solid #238636;
-        border-radius: 12px;
-        padding: 1rem 1.25rem;
         margin-bottom: 0.75rem;
-    }
-    .cf-card.at-risk {
-        border-color: #f85149;
-        background: linear-gradient(135deg, #1f0d0d 0%, #0d1117 100%);
-    }
-    .cf-card .cf-label {
-        font-size: 0.8rem;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: #3fb950;
-        font-weight: 600;
-    }
-    .cf-card .cf-change {
-        font-size: 1.1rem;
-        color: #e0e0ff;
-        font-weight: 600;
-        margin: 0.3rem 0;
-    }
-    .cf-card .cf-impact {
-        font-size: 0.85rem;
-        color: #8888aa;
+        border: 1px solid #e9ecef;
+        font-size: 0.95rem;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.02);
     }
 
-    .event-card {
-        background: linear-gradient(135deg, #1a1a2e 0%, #0d1117 100%);
-        border: 1px solid #2a2a4a;
+    /* ── Compliance ── */
+    .compliance-pass {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
         border-radius: 12px;
         padding: 1.25rem;
         margin-bottom: 0.75rem;
+        color: #166534;
+    }
+    .compliance-fail {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-bottom: 0.75rem;
+        color: #991b1b;
+    }
+    .compliance-warn {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-bottom: 0.75rem;
+        color: #92400e;
+    }
+
+    /* ── XAI Layers ── */
+    .educator-box {
+        background: #f8fafc;
+        border: 2px solid #94a3b8;
+        border-radius: 12px;
+        padding: 1.5rem 2rem;
+        font-size: 1rem;
+        line-height: 1.7;
+        color: #334155;
+    }
+    .auditor-box {
+        background: #fafaf9;
+        border: 2px solid #d6d3d1;
+        border-radius: 12px;
+        padding: 1.5rem 2rem;
+        font-family: 'Courier New', monospace;
+        font-size: 0.85rem;
+        line-height: 1.6;
+        color: #57534e;
+    }
+
+    /* ── Counterfactuals ── */
+    .cf-card {
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .cf-card.at-risk {
+        border-color: #fecaca;
+        background: #fef2f2;
+    }
+    .cf-card .cf-label {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #059669;
+        font-weight: 700;
+    }
+    .cf-card .cf-change {
+        font-size: 1.2rem;
+        color: #0f295b;
+        font-weight: 700;
+        margin: 0.4rem 0;
+    }
+    .cf-card .cf-impact {
+        font-size: 0.9rem;
+        color: #495057;
+    }
+
+    /* ── Market Events ── */
+    .event-card {
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
     }
     .event-card .event-headline {
-        font-size: 1rem;
-        font-weight: 600;
-        color: #e0e0ff;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #0f295b;
     }
     .event-card .event-severity {
         display: inline-block;
-        padding: 0.15rem 0.6rem;
-        border-radius: 10px;
-        font-size: 0.7rem;
-        font-weight: 600;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
         text-transform: uppercase;
-        margin-bottom: 0.5rem;
+        margin-bottom: 0.75rem;
     }
-    .event-card .sev-high { background: #f85149; color: white; }
-    .event-card .sev-moderate { background: #f0883e; color: white; }
-    .event-card .sev-low { background: #3fb950; color: white; }
+    .event-card .sev-high { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
+    .event-card .sev-moderate { background: #fef3c7; color: #d97706; border: 1px solid #fde68a; }
+    .event-card .sev-low { background: #d1fae5; color: #059669; border: 1px solid #a7f3d0; }
 
+    /* ── Graph Nodes ── */
     .graph-node {
         display: inline-flex;
         align-items: center;
-        gap: 0.4rem;
-        background: #1a1a3e;
-        border: 2px solid #7b2ff7;
-        border-radius: 10px;
-        padding: 0.5rem 0.9rem;
-        font-size: 0.8rem;
+        gap: 0.5rem;
+        background: #ffffff;
+        border: 2px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 0.6rem 1rem;
+        font-size: 0.85rem;
         font-weight: 600;
-        color: #e0e0ff;
+        color: #334155;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
     }
-    .graph-node.active { border-color: #3fb950; box-shadow: 0 0 12px rgba(63, 185, 80, 0.3); }
-    .graph-node.PCA { border-color: #00d2ff; box-shadow: 0 0 12px rgba(0, 210, 255, 0.3); }
-    .graph-arrow { color: #7b2ff7; font-size: 1.2rem; margin: 0 0.2rem; }
+    .graph-node.active { border-color: #059669; color: #059669; background: #ecfdf5; }
+    .graph-node.PCA { border-color: #0f295b; color: #0f295b; background: #f1f5f9; }
+    .graph-arrow { color: #94a3b8; font-size: 1.2rem; margin: 0 0.3rem; }
 
-    div[data-testid="stSidebar"] {
-        background: #0d1117;
-    }
+    /* ── Sidebar Utilities ── */
     .text-input-hint {
-        background: #161b22;
-        border: 1px solid #30363d;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
         border-radius: 8px;
-        padding: 0.75rem 1rem;
+        padding: 0.85rem 1rem;
         font-size: 0.82rem;
-        color: #8b949e;
-        line-height: 1.5;
+        color: #475569;
+        line-height: 1.6;
+        margin-bottom: 0.75rem;
     }
+    .text-input-hint strong {
+        color: #334155;
+        display: block;
+        margin-bottom: 0.4rem;
+    }
+    .or-divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        color: #94a3b8;
+        margin: 1.75rem 0;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .or-divider::before, .or-divider::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .or-divider::before { margin-right: 1em; }
+    .or-divider::after { margin-left: 1em; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -332,6 +386,7 @@ _DEFAULTS = {
     "ss_match": 4.0, "ss_ira": False, "ss_debt": 0,
     "ss_literacy": 3, "ss_dependents": 0, "ss_freetext": "",
     "last_result": None, "last_profile": None,
+    "last_freetext": "",  # Tracks when text actually changes (flicker fix)
 }
 for key, default in _DEFAULTS.items():
     if key not in st.session_state:
@@ -353,22 +408,27 @@ with st.sidebar:
         client = {}
 
     # ── Free-text input ───────────────────────────────────────────────────
-    st.markdown("---")
     st.markdown("### 💬 Describe Your Situation")
-    st.markdown('<div class="text-input-hint">Type your financial details in plain English. '
-                'We\'ll extract age, income, savings, goals, and more automatically.</div>',
-                unsafe_allow_html=True)
+    st.markdown("""
+    <div class="text-input-hint">
+        <strong>Describe your finances in plain English — we'll auto-extract the values:</strong>
+        Basic Info: Age, Gender, Annual Income, Monthly Expenses<br/>
+        Savings &amp; Investments: Current Savings, Monthly Contribution<br/>
+        Retirement &amp; Risk: Target Retirement Age, Risk Tolerance<br/>
+        Tax &amp; Accounts: Filing Status, 401(k), IRA, Debt, Dependents
+    </div>
+    """, unsafe_allow_html=True)
     freetext = st.text_area(
         "Your financial situation",
         value=st.session_state.ss_freetext,
-        height=120,
-        placeholder="e.g. I'm a 35-year-old engineer making $150k. I have $80k saved and want to retire by 55. I'm comfortable with moderate risk.",
+        height=140,
         label_visibility="collapsed",
     )
     st.session_state.ss_freetext = freetext
 
-    # Validate and extract
+    # Validate and extract — only when text actually changes
     text_extracted = {}
+    freetext_changed = freetext.strip() and freetext != st.session_state.last_freetext
     if freetext.strip():
         is_valid, validation_msg = validate_financial_input(freetext)
         if is_valid:
@@ -380,112 +440,92 @@ with st.sidebar:
         else:
             st.warning(validation_msg)
 
-    # Merge: persona > text extraction > session state > defaults
-    def _val(field, session_key, default):
-        """Priority: persona > text_extracted > session_state > default."""
-        if selected != "Custom Input":
-            return client.get(field, default)
-        if field in text_extracted:
-            return text_extracted[field]
-        return st.session_state.get(session_key, default)
+    # Apply persona or text-extracted values to session state BEFORE widgets render.
+    # This is the key to fixing the +/- flicker: we write to session_state first,
+    # then widgets read via key= binding. We never pass value= to widgets.
+    if selected != "Custom Input":
+        _field_map = [
+            ("name", "ss_name"), ("gender", "ss_gender"), ("age", "ss_age"),
+            ("income", "ss_income"), ("monthly_expenses", "ss_expenses"),
+            ("current_savings", "ss_savings"), ("monthly_contribution", "ss_contribution"),
+            ("retirement_age", "ss_ret_age"), ("risk_tolerance_score", "ss_risk"),
+            ("investment_experience_years", "ss_experience"),
+            ("filing_status", "ss_filing"), ("has_401k", "ss_401k"),
+            ("employer_match_pct", "ss_match"), ("has_ira", "ss_ira"),
+            ("debt_total", "ss_debt"), ("dependents", "ss_dependents"),
+            ("literacy_level", "ss_literacy"),
+        ]
+        for field, ss_key in _field_map:
+            if field in client:
+                val = client[field]
+                if ss_key == "ss_match":
+                    val = float(val)
+                st.session_state[ss_key] = val
 
-    st.markdown("---")
+    elif freetext_changed and text_extracted:
+        # Only override when user actually edited the text box
+        st.session_state.last_freetext = freetext
+        _field_map = [
+            ("name", "ss_name"), ("gender", "ss_gender"), ("age", "ss_age"),
+            ("income", "ss_income"), ("monthly_expenses", "ss_expenses"),
+            ("current_savings", "ss_savings"), ("monthly_contribution", "ss_contribution"),
+            ("retirement_age", "ss_ret_age"), ("risk_tolerance_score", "ss_risk"),
+            ("investment_experience_years", "ss_experience"),
+            ("filing_status", "ss_filing"), ("has_401k", "ss_401k"),
+            ("employer_match_pct", "ss_match"), ("has_ira", "ss_ira"),
+            ("debt_total", "ss_debt"), ("dependents", "ss_dependents"),
+        ]
+        for field, ss_key in _field_map:
+            if field in text_extracted:
+                st.session_state[ss_key] = text_extracted[field]
+
+    # ── OR Divider ────────────────────────────────────────────────────────
+    st.markdown('<div class="or-divider">OR Enter Manually</div>', unsafe_allow_html=True)
+
+    # ── Manual Inputs (using key= binding — no value= override) ──────────
     st.markdown("### Basic Information")
-    name = st.text_input("Name", value=_val("name", "ss_name", ""))
-    gender = st.selectbox(
+    st.text_input("Name", key="ss_name")
+    st.selectbox(
         "Gender",
         ["Male", "Female", "Non-binary", "Prefer not to say"],
-        index=["Male", "Female", "Non-binary", "Prefer not to say"].index(
-            _val("gender", "ss_gender", "Prefer not to say")
-        ) if _val("gender", "ss_gender", "Prefer not to say") in
-             ["Male", "Female", "Non-binary", "Prefer not to say"] else 3,
+        key="ss_gender",
     )
-    age = st.number_input("Age", 18, 85, value=_val("age", "ss_age", 35))
-    income = st.number_input(
-        "Annual Income ($)", 0, 1000000,
-        value=_val("income", "ss_income", 100000), step=5000
-    )
-    monthly_expenses = st.number_input(
-        "Monthly Expenses ($)", 0, 50000,
-        value=_val("monthly_expenses", "ss_expenses", 5000), step=500
-    )
+    st.number_input("Age", 18, 85, key="ss_age")
+    st.number_input("Annual Income ($)", 0, 1000000, step=5000, key="ss_income")
+    st.number_input("Monthly Expenses ($)", 0, 50000, step=500, key="ss_expenses")
 
     st.markdown("### Savings & Investments")
-    current_savings = st.number_input(
-        "Current Savings ($)", 0, 10000000,
-        value=_val("current_savings", "ss_savings", 100000), step=10000
-    )
-    monthly_contribution = st.number_input(
-        "Monthly Contribution ($)", 0, 20000,
-        value=_val("monthly_contribution", "ss_contribution", 2000), step=250
-    )
+    st.number_input("Current Savings ($)", 0, 10000000, step=10000, key="ss_savings")
+    st.number_input("Monthly Contribution ($)", 0, 20000, step=250, key="ss_contribution")
 
     st.markdown("### Retirement & Risk")
-    retirement_age = st.number_input(
-        "Target Retirement Age", 40, 80,
-        value=_val("retirement_age", "ss_ret_age", 65)
-    )
-    risk_tolerance = st.slider(
+    st.number_input("Target Retirement Age", 40, 80, key="ss_ret_age")
+    st.slider(
         "Risk Tolerance Score", 0, 100,
-        value=_val("risk_tolerance_score", "ss_risk", 50),
-        help="0 = Very Conservative, 100 = Very Aggressive"
+        help="0 = Very Conservative, 100 = Very Aggressive",
+        key="ss_risk",
     )
-    experience = st.number_input(
-        "Investment Experience (years)", 0, 50,
-        value=_val("investment_experience_years", "ss_experience", 5)
-    )
+    st.number_input("Investment Experience (years)", 0, 50, key="ss_experience")
 
     st.markdown("### Tax & Accounts")
-    filing_status = st.selectbox(
-        "Filing Status",
-        ["single", "married"],
-        index=0 if _val("filing_status", "ss_filing", "single") == "single" else 1,
-    )
-    has_401k = st.checkbox("Has 401(k)", value=_val("has_401k", "ss_401k", True))
-    employer_match = st.number_input(
-        "Employer Match (%)", 0.0, 10.0,
-        value=float(_val("employer_match_pct", "ss_match", 4.0)), step=0.5
-    )
-    has_ira = st.checkbox("Has IRA", value=_val("has_ira", "ss_ira", False))
-    debt = st.number_input(
-        "Total Debt ($)", 0, 1000000,
-        value=_val("debt_total", "ss_debt", 0), step=5000
-    )
-    dependents = st.number_input(
-        "Dependents", 0, 10,
-        value=_val("dependents", "ss_dependents", 0)
-    )
+    st.selectbox("Filing Status", ["single", "married"], key="ss_filing")
+    st.checkbox("Has 401(k)", key="ss_401k")
+    st.number_input("Employer Match (%)", 0.0, 10.0, step=0.5, key="ss_match")
+    st.checkbox("Has IRA", key="ss_ira")
+    st.number_input("Total Debt ($)", 0, 1000000, step=5000, key="ss_debt")
+    st.number_input("Dependents", 0, 10, key="ss_dependents")
 
     # ── PCA-MSE: Literacy Level ──────────────────────────────────────────
     st.markdown("---")
     st.markdown("### 🧠 PCA-MSE Settings")
-    literacy_level = st.slider(
+    st.slider(
         "Financial Literacy Level",
         1, 5,
-        value=_val("literacy_level", "ss_literacy", 3),
-        help="1 = Beginner (simple language) → 5 = Expert (technical detail)"
+        help="1 = Beginner (simple language) → 5 = Expert (technical detail)",
+        key="ss_literacy",
     )
     literacy_labels = {1: "Beginner", 2: "Basic", 3: "Intermediate", 4: "Advanced", 5: "Expert"}
-    st.caption(f"Level {literacy_level}: {literacy_labels[literacy_level]}")
-
-    # ── Persist form values to session state ──────────────────────────────
-    st.session_state.ss_name = name
-    st.session_state.ss_age = age
-    st.session_state.ss_gender = gender
-    st.session_state.ss_income = income
-    st.session_state.ss_expenses = monthly_expenses
-    st.session_state.ss_savings = current_savings
-    st.session_state.ss_contribution = monthly_contribution
-    st.session_state.ss_ret_age = retirement_age
-    st.session_state.ss_risk = risk_tolerance
-    st.session_state.ss_experience = experience
-    st.session_state.ss_filing = filing_status
-    st.session_state.ss_401k = has_401k
-    st.session_state.ss_match = employer_match
-    st.session_state.ss_ira = has_ira
-    st.session_state.ss_debt = debt
-    st.session_state.ss_dependents = dependents
-    st.session_state.ss_literacy = literacy_level
+    st.caption(f"Level {st.session_state.ss_literacy}: {literacy_labels[st.session_state.ss_literacy]}")
 
     st.markdown("---")
     run_button = st.button(
@@ -500,38 +540,38 @@ with st.sidebar:
 # Header
 st.markdown("""
 <div class="main-header">
-    <h1>🧠 PCA-MSE Financial Advisor</h1>
+    <h1>🧠 PCA-MSE Retirement Advisor</h1>
     <p>Predictive & Compliant Agent with Multi-Stakeholder Explainability</p>
-    <p style="font-size: 0.8rem;">Aalekh Srivastava · BITS Pilani WILP · M.Tech AI & ML Dissertation</p>
+    <p style="font-size: 0.85rem; color: #94a3b8;">Aalekh Srivastava · BITS Pilani WILP · M.Tech AI & ML Dissertation</p>
     <span class="version-tag">v2.0 · Dual-Layer XAI</span>
 </div>
 """, unsafe_allow_html=True)
 
 
 if run_button:
-    # Build client profile
-    pronouns = get_pronouns(gender)
+    # Build client profile from session state
+    pronouns = get_pronouns(st.session_state.ss_gender)
     client_profile = {
         "id": "CUSTOM" if selected == "Custom Input" else client.get("id", ""),
-        "name": name or "Client",
-        "age": age,
-        "gender": gender,
+        "name": st.session_state.ss_name or "Client",
+        "age": st.session_state.ss_age,
+        "gender": st.session_state.ss_gender,
         "pronouns": pronouns,
-        "income": income,
-        "monthly_expenses": monthly_expenses,
-        "current_savings": current_savings,
-        "monthly_contribution": monthly_contribution,
-        "retirement_age": retirement_age,
-        "risk_tolerance_score": risk_tolerance,
-        "investment_experience_years": experience,
-        "filing_status": filing_status,
-        "has_401k": has_401k,
-        "employer_match_pct": employer_match,
-        "has_ira": has_ira,
-        "debt_total": debt,
-        "dependents": dependents,
+        "income": st.session_state.ss_income,
+        "monthly_expenses": st.session_state.ss_expenses,
+        "current_savings": st.session_state.ss_savings,
+        "monthly_contribution": st.session_state.ss_contribution,
+        "retirement_age": st.session_state.ss_ret_age,
+        "risk_tolerance_score": st.session_state.ss_risk,
+        "investment_experience_years": st.session_state.ss_experience,
+        "filing_status": st.session_state.ss_filing,
+        "has_401k": st.session_state.ss_401k,
+        "employer_match_pct": st.session_state.ss_match,
+        "has_ira": st.session_state.ss_ira,
+        "debt_total": st.session_state.ss_debt,
+        "dependents": st.session_state.ss_dependents,
         "goals": client.get("goals", ["Retirement planning"]),
-        "literacy_level": literacy_level,
+        "literacy_level": st.session_state.ss_literacy,
     }
 
     # Run agent with spinner
@@ -1110,34 +1150,30 @@ else:
     # Landing state
     st.markdown("""
     <div style="text-align: center; padding: 4rem 2rem;">
-        <h2 style="color: #e6edf3; font-weight: 600;">Welcome to PCA-MSE</h2>
-        <p style="color: #8b949e; font-size: 1rem;">Predictive & Compliant Agent with Multi-Stakeholder Explainability</p>
-        <p style="color: #8b949e; font-size: 1rem; max-width: 550px; margin: 1.5rem auto; line-height: 1.7;">
-            Select a client profile from the sidebar or describe your
-            financial situation in the text box, then click
-            <strong style="color: #e6edf3;">Generate Financial Plan</strong>.
+        <h2 style="color: #0f295b; font-weight: 700; font-size: 2.5rem; margin-bottom: 0.5rem;">Plan for your <span style="color: #1cb78d;">Retirement</span></h2>
+        <p style="color: #6c757d; font-size: 1.1rem; max-width: 600px; margin: 0 auto 2rem; line-height: 1.7;">
+            Get personalized, academically rigorous financial advice powered by explainable AI.
+            Select a profile or describe your situation in the sidebar, then click
+            <strong style="color: #0f295b;">Generate Financial Plan</strong>.
         </p>
-        <div style="display: flex; justify-content: center; gap: 1.25rem; margin-top: 2rem; flex-wrap: wrap;">
-            <div class="metric-card" style="width: 160px;">
+        <div style="display: flex; justify-content: center; gap: 1.25rem; margin-top: 2.5rem; flex-wrap: wrap;">
+            <div class="metric-card" style="width: 170px;">
                 <div class="label">Architecture</div>
-                <div class="value" style="font-size: 0.85rem;">ReAct + LangGraph</div>
+                <div class="value" style="font-size: 0.95rem;">ReAct + LangGraph</div>
             </div>
-            <div class="metric-card" style="width: 160px;">
+            <div class="metric-card" style="width: 170px;">
                 <div class="label">XAI Framework</div>
-                <div class="value" style="font-size: 0.85rem;">Dual-Layer</div>
+                <div class="value" style="font-size: 0.95rem;">Dual-Layer</div>
             </div>
-            <div class="metric-card" style="width: 160px;">
+            <div class="metric-card" style="width: 170px;">
                 <div class="label">Explainability</div>
-                <div class="value" style="font-size: 0.85rem;">SHAP + Symbolic</div>
+                <div class="value" style="font-size: 0.95rem;">SHAP + Symbolic</div>
             </div>
-            <div class="metric-card" style="width: 160px;">
+            <div class="metric-card" style="width: 170px;">
                 <div class="label">Compliance</div>
-                <div class="value" style="font-size: 0.85rem;">11 Rules</div>
-            </div>
-            <div class="metric-card" style="width: 160px;">
-                <div class="label">Modules</div>
-                <div class="value" style="font-size: 0.85rem;">5 Integrated</div>
+                <div class="value" style="font-size: 0.95rem;">11 Rules</div>
             </div>
         </div>
     </div>
     """, unsafe_allow_html=True)
+
