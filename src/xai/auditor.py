@@ -1,5 +1,5 @@
 """
-Layer 2: The Auditor — Structured Compliance Audit Trail
+Layer 2: The Auditor: Structured Compliance Audit Trail
 =========================================================
 PCA-MSE Module 4b. Generates deterministic, machine-readable
 audit logs from the symbolic rule trace.
@@ -12,10 +12,10 @@ Each audit entry maps to specific regulatory articles (EU AI Act,
 MiFID II, GDPR) and includes counterfactual bias checks.
 
 References:
-    - Evite et al. (2026) — The Trilemma (Paper 9)
-    - EU AI Act (2024) — Article 13, Transparency (Paper 10)
-    - Bhattacharya (2026) — Algorithmic accountability (Paper 8)
-    - IJCAI (2024) — Backtracking counterfactual fairness (Paper 13)
+    - Evite et al. (2026): The Trilemma (Paper 9)
+    - EU AI Act (2024): Article 13, Transparency (Paper 10)
+    - Bhattacharya (2026): Algorithmic accountability (Paper 8)
+    - IJCAI (2024): Backtracking counterfactual fairness (Paper 13)
 """
 
 from typing import Any
@@ -68,8 +68,8 @@ def generate_auditor_log(
             "dependents": client.get("dependents"),
             "filing_status": client.get("filing_status"),
         },
-        "eu_ai_act_article_13": "SATISFIED — Input data documented",
-        "gdpr_article_22": "SATISFIED — Data sources identifiable",
+        "eu_ai_act_article_13": "SATISFIED: Input data documented",
+        "gdpr_article_22": "SATISFIED: Data sources identifiable",
     })
 
     # ── Entry 2: Risk Assessment Audit ────────────────────────────────────
@@ -84,8 +84,8 @@ def generate_auditor_log(
             "factor_weights": risk_assessment.get("factor_weights"),
             "factor_scores": risk_assessment.get("factor_scores"),
         },
-        "explainability_method": "Exact SHAP (linear model — analytically computed)",
-        "eu_ai_act_article_13": "SATISFIED — Model is inherently interpretable",
+        "explainability_method": "Exact SHAP (linear model, analytically computed)",
+        "eu_ai_act_article_13": "SATISFIED: Model is inherently interpretable",
     })
 
     # ── Entry 3: Portfolio Allocation Audit ────────────────────────────────
@@ -107,8 +107,8 @@ def generate_auditor_log(
             "metrics": portfolio.get("metrics"),
         },
         "reasoning": portfolio.get("reasoning"),
-        "eu_ai_act_article_13": "SATISFIED — Allocation logic is rule-based and deterministic",
-        "mifid_ii_suitability": "SATISFIED — Allocation matches risk profile",
+        "eu_ai_act_article_13": "SATISFIED: Allocation logic is rule-based and deterministic",
+        "mifid_ii_suitability": "SATISFIED: Allocation matches risk profile",
     })
 
     # ── Entry 4: Symbolic Rule Evaluation Audit ───────────────────────────
@@ -132,7 +132,7 @@ def generate_auditor_log(
         "entry_id": "AUDIT-005",
         "timestamp": timestamp,
         "action": "BIAS_AUDIT",
-        "method": "Counterfactual analysis (inspired by IJCAI 2024 — Paper 13)",
+        "method": "Counterfactual analysis (inspired by IJCAI 2024, Paper 13)",
         "result": bias_audit,
         "eu_ai_act_nondiscrimination": (
             "SATISFIED" if bias_audit["bias_detected"] is False else "REQUIRES_REVIEW"
@@ -153,7 +153,7 @@ def generate_auditor_log(
                     "terminal_values_percentiles", {}
                 ).get("p50_median"),
             },
-            "eu_ai_act_article_13": "SATISFIED — Simulation parameters documented",
+            "eu_ai_act_article_13": "SATISFIED: Simulation parameters documented",
         })
 
     # ── Generate integrity hash ───────────────────────────────────────────
@@ -201,9 +201,9 @@ def _run_bias_audit(
         "bias_detected": False,
         "protected_attributes_checked": list(protected_attributes),
         "protected_attributes_in_model": list(demographic_features_used),
-        "age_usage": "JUSTIFIED — Required for time-horizon and retirement calculations" if age_justified else "NOT_USED",
-        "gender_impact": "NONE — Gender is not a model input",
-        "ethnicity_impact": "NONE — Ethnicity is not a model input",
+        "age_usage": "JUSTIFIED: Required for time-horizon and retirement calculations" if age_justified else "NOT_USED",
+        "gender_impact": "NONE: Gender is not a model input",
+        "ethnicity_impact": "NONE: Ethnicity is not a model input",
         "methodology": (
             "Counterfactual audit: verified that protected attributes "
             "(gender, ethnicity, race, religion, nationality) are not used "

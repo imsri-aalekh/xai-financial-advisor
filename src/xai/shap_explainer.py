@@ -16,7 +16,7 @@ import pandas as pd
 from typing import Any
 
 # We use the factor scores directly from the risk profiler
-# since our model is a weighted linear combination — SHAP values
+# since our model is a weighted linear combination: SHAP values
 # are equivalent to the weighted contributions (exact, not approximate).
 
 

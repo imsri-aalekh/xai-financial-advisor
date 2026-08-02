@@ -168,13 +168,13 @@ def estimate_taxes(
 
     if not client.get("has_401k", False):
         recommendations.append(
-            "📌 Consider enrolling in employer 401(k) — you're missing "
+            "📌 Consider enrolling in employer 401(k). You are missing "
             "potential tax savings and employer matching."
         )
 
     if client.get("has_401k") and client.get("employer_match_pct", 0) > 0:
         recommendations.append(
-            f"✅ Maximize employer match ({client['employer_match_pct']}%) — "
+            f"✅ Maximize employer match ({client['employer_match_pct']}%): "
             f"this is ${tax_advantage['employer_match_annual']:,.0f}/year in free money."
         )
 

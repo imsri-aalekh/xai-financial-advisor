@@ -1,5 +1,5 @@
 """
-Test Suite — Layer 2 (The Auditor) + Integrity Hashing
+Test Suite: Layer 2 (The Auditor) + Integrity Hashing
 =======================================================
 Verifies audit log structure, SHA-256 integrity, and regulatory article mapping.
 

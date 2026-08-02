@@ -77,7 +77,7 @@ def validate_financial_input(text: str) -> tuple[bool, str]:
     Validate that the free-text input is financially relevant.
 
     Returns:
-        (is_valid, message) — True if text is on-topic, with a feedback message.
+        (is_valid, message). True if text is on-topic, with a feedback message.
     """
     if not text or not text.strip():
         return True, ""  # Empty is fine (optional field)
@@ -92,7 +92,7 @@ def validate_financial_input(text: str) -> tuple[bool, str]:
     meaningful_words = [w for w in words if w not in STOPWORDS and len(w) > 1]
 
     if not meaningful_words:
-        return False, "Please describe your financial situation — age, income, savings, retirement goals, etc."
+        return False, "Please describe your financial situation: age, income, savings, retirement goals, etc."
 
     # Count matches against financial keywords
     matched = sum(1 for w in meaningful_words if w in ALL_FINANCIAL_KEYWORDS)
@@ -106,30 +106,78 @@ def validate_financial_input(text: str) -> tuple[bool, str]:
 
     # Decision logic
     if relevance_ratio >= 0.15 or len(categories_hit) >= 2:
-        return True, f"✅ Detected topics: {', '.join(cat.replace('_', ' ').title() for cat in sorted(categories_hit))}"
+        topics = ", ".join(
+            cat.replace("_", " ").title() for cat in sorted(categories_hit)
+        )
+        return True, f"Recognised: {topics}"
 
     if relevance_ratio >= 0.08 or len(categories_hit) >= 1:
         return True, (
-            f"⚠️ Partially relevant. Try adding details about: "
-            f"age, income, savings, retirement goals, or risk tolerance."
+            "Partially recognised. Adding your age, income, savings, target "
+            "retirement age or risk tolerance will give a better plan."
         )
 
     return False, (
-        "❌ This doesn't seem to be about your financial situation. "
-        "Please describe your: age, income, savings, retirement goals, "
-        "risk tolerance, debts, or investment experience."
+        "This does not look like a description of your finances. Try mentioning "
+        "your age, income, savings, target retirement age, risk tolerance, "
+        "debts or investment experience."
     )
+
+
+# Connective words that may sit between a noun and its amount. Repeating is
+# allowed so "expenses are about $3,200" parses as well as "expenses: $3,200";
+# a single optional alternative only ever consumed one of the two words.
+_FILL = r"(?:\s*(?:are|is|of|at|about|around|roughly|approximately|~|:))*\s*"
+
+
+def _amount(match: re.Match) -> int | None:
+    """Convert a captured money amount into whole dollars.
+
+    Expects a named group `amt` and an optional named group `k`. The multiplier
+    is applied only when a literal "k" suffix was captured, rather than being
+    guessed from magnitude. The previous logic multiplied any value under
+    1,000, so a literal "$500 a month" silently became $500,000.
+    """
+    try:
+        value = int(match.group("amt").replace(",", ""))
+    except (ValueError, AttributeError, IndexError):
+        return None
+    try:
+        if match.group("k"):
+            value *= 1000
+    except IndexError:
+        pass  # pattern has no k group
+    return value
 
 
 def extract_fields_from_text(text: str) -> dict[str, Any]:
     """
     Extract structured financial fields from free-text input using regex.
 
-    Returns a dict with only the fields that were detected.
+    Returns a dict with only the fields that were detected. The extractor errs
+    towards missing a field rather than guessing one: the intake checklist
+    shows the client exactly which fields were picked up, so an omission is
+    visible and correctable, whereas a confident mis-read is not.
     """
     extracted = {}
     # Normalize smart quotes to straight quotes
     text_lower = text.lower().replace("\u2018", "'").replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')
+
+    # ── Name ───────────────────────────────────────────────────────────────
+    # Matched against the original text, not the lower-cased copy, so the
+    # capitalisation is preserved. Requires an alphabetic token so that
+    # "I'm 34" cannot be read as a name.
+    # The (?i:...) group makes only the lead-in case-insensitive; the captured
+    # name stays case-sensitive so it must start with a capital.
+    name_patterns = [
+        r"(?i:my name(?:'s| is)|i(?:'m| am) called|this is)\s+([A-Z][a-z]{1,19}(?:\s+[A-Z][a-z]{1,19})?)",
+        r"(?i:^\s*(?:hi|hello|hey)[,!]?\s*i(?:'m| am))\s+([A-Z][a-z]{1,19})",
+    ]
+    for pattern in name_patterns:
+        match = re.search(pattern, text)
+        if match:
+            extracted["name"] = match.group(1).strip()
+            break
 
     # ── Age ────────────────────────────────────────────────────────────────
     age_patterns = [
@@ -147,34 +195,31 @@ def extract_fields_from_text(text: str) -> dict[str, Any]:
 
     # ── Income ─────────────────────────────────────────────────────────────
     income_patterns = [
-        r"(?:income|salary|earn|making|make)\s*(?:is|of|about|around|:)?\s*\$?([\d,]+)\s*k?\b",
-        r"\$?([\d,]+)\s*k?\s*(?:per year|annually|a year|/year|yearly|annual|income|salary)",
-        r"(?:earn|make|making)\s+\$?([\d,]+)\s*k?\b",
+        r"(?:income|salary|earn|earning|making|make)" + _FILL + r"\$?(?P<amt>[\d,]+)\s*(?P<k>k)?\b",
+        r"\$?(?P<amt>[\d,]+)\s*(?P<k>k)?\s*(?:per year|annually|a year|/year|yearly|annual|income|salary)",
     ]
     for pattern in income_patterns:
         match = re.search(pattern, text_lower)
         if match:
-            raw = match.group(1).replace(",", "")
-            income = int(raw)
-            if income < 1000:  # Probably in thousands (e.g., "150k")
-                income *= 1000
-            if 10000 <= income <= 10000000:
+            income = _amount(match)
+            if income is not None and 10000 <= income <= 10000000:
                 extracted["income"] = income
                 break
 
     # ── Savings ────────────────────────────────────────────────────────────
+    # "have" on its own used to anchor this pattern, so "I have 2 kids and
+    # $3,000 of debt" registered as $2,000 of savings. A savings-specific noun
+    # is now required on one side of the amount or the other.
     savings_patterns = [
-        r"(?:savings?|saved|have)\s*(?:is|of|about|around|:)?\s*\$?([\d,]+)\s*k?\b",
-        r"\$?([\d,]+)\s*k?\s*(?:in\s+)?(?:savings?|saved|saved\s+up)",
+        r"(?:savings?|saved\s*up|nest\s*egg|portfolio)" + _FILL + r"\$?(?P<amt>[\d,]+)\s*(?P<k>k)?\b",
+        r"(?:have|hold|got|with)\s*(?:about|around|roughly)?\s*\$?(?P<amt>[\d,]+)\s*(?P<k>k)?\s*(?:in\s+)?(?:savings?|saved|invested|investments?|nest\s*egg|the\s+bank)",
+        r"\$?(?P<amt>[\d,]+)\s*(?P<k>k)?\s*(?:in\s+)?(?:savings?|saved\s*up|nest\s*egg)\b",
     ]
     for pattern in savings_patterns:
         match = re.search(pattern, text_lower)
         if match:
-            raw = match.group(1).replace(",", "")
-            savings = int(raw)
-            if savings < 1000:
-                savings *= 1000
-            if savings > 0:
+            savings = _amount(match)
+            if savings is not None and 0 < savings <= 10000000:
                 extracted["current_savings"] = savings
                 break
 
@@ -192,37 +237,41 @@ def extract_fields_from_text(text: str) -> dict[str, Any]:
                 break
 
     # ── Risk Tolerance ─────────────────────────────────────────────────────
+    # Order matters: the intensified phrases must be tested before the plain
+    # ones they contain. Previously "aggressive" was checked first, so "very
+    # aggressive" scored 75 instead of 90 and the 90 branch was unreachable.
+    # Bare "growth" is also gone: "I want steady growth" is not a 75.
     if any(w in text_lower for w in ["very conservative", "very risk averse", "no risk", "very safe"]):
         extracted["risk_tolerance_score"] = 15
-    elif any(w in text_lower for w in ["conservative", "risk averse", "safe", "cautious", "low risk"]):
+    elif any(w in text_lower for w in ["very aggressive", "maximum growth", "max growth", "all in"]):
+        extracted["risk_tolerance_score"] = 90
+    elif any(w in text_lower for w in ["conservative", "risk averse", "risk-averse", "cautious", "low risk", "play it safe"]):
         extracted["risk_tolerance_score"] = 30
+    elif any(w in text_lower for w in ["aggressive", "high risk", "high-risk", "growth-oriented", "growth oriented", "growth focused"]):
+        extracted["risk_tolerance_score"] = 75
     elif any(w in text_lower for w in ["moderate", "balanced", "medium risk", "some risk"]):
         extracted["risk_tolerance_score"] = 50
-    elif any(w in text_lower for w in ["aggressive", "high risk", "growth", "growth-oriented"]):
-        extracted["risk_tolerance_score"] = 75
-    elif any(w in text_lower for w in ["very aggressive", "maximum growth", "all in"]):
-        extracted["risk_tolerance_score"] = 90
 
     # ── Debt ───────────────────────────────────────────────────────────────
     debt_patterns = [
-        r"(?:debt|owe|loan|loans|mortgage)\s*(?:is|of|about|around|:)?\s*\$?([\d,]+)\s*k?\b",
-        r"\$?([\d,]+)\s*k?\s*(?:in\s+)?(?:debt|loans?|mortgage)",
+        r"(?:debt|owe|owing|loan|loans|mortgage)" + _FILL + r"\$?(?P<amt>[\d,]+)\s*(?P<k>k)?\b",
+        r"\$?(?P<amt>[\d,]+)\s*(?P<k>k)?\s*(?:in\s+|of\s+)?(?:debt|loans?|mortgage)",
     ]
     for pattern in debt_patterns:
         match = re.search(pattern, text_lower)
         if match:
-            raw = match.group(1).replace(",", "")
-            debt = int(raw)
-            if debt < 1000:
-                debt *= 1000
-            if debt > 0:
+            debt = _amount(match)
+            if debt is not None and debt > 0:
                 extracted["debt_total"] = debt
                 break
 
     # ── Monthly Expenses ───────────────────────────────────────────────────
+    # The trailing noun is required in the second pattern. It used to be
+    # optional, so any "$2,000 a month", including a contribution, was read
+    # as spending.
     exp_patterns = [
-        r"(?:spend|expenses?|spending)\s*(?:is|of|about|around|:)?\s*\$?([\d,]+)\s*(?:per month|monthly|/month|a month)?\b",
-        r"\$?([\d,]+)\s*(?:per month|monthly|/month|a month)\s*(?:in\s+)?(?:expenses?|spending)?",
+        r"(?:spend|spending|expenses?|outgoings|bills)" + _FILL + r"\$?([\d,]+)\s*(?:per month|monthly|/month|a month)?\b",
+        r"\$?([\d,]+)\s*(?:per month|monthly|/month|a month)\s*(?:in\s+|on\s+|of\s+)?(?:expenses?|spending|costs|bills)",
     ]
     for pattern in exp_patterns:
         match = re.search(pattern, text_lower)
@@ -235,8 +284,8 @@ def extract_fields_from_text(text: str) -> dict[str, Any]:
 
     # ── Monthly Contribution ───────────────────────────────────────────────
     contrib_patterns = [
-        r"(?:contribute|contributing|save|saving)\s*\$?([\d,]+)\s*(?:per month|monthly|/month|a month)",
-        r"\$?([\d,]+)\s*(?:per month|monthly)\s*(?:contribution|towards)",
+        r"(?:contribute|contributing|contribution\s+of|put\s+away|putting\s+away|set\s+aside|save|saving|invest|investing)\s*(?:about|around|roughly)?\s*\$?([\d,]+)\s*(?:per month|monthly|/month|a month|each month|every month)",
+        r"\$?([\d,]+)\s*(?:per month|monthly|a month|each month)\s*(?:in\s+)?(?:contribution|contributions|towards|into)",
     ]
     for pattern in contrib_patterns:
         match = re.search(pattern, text_lower)
@@ -271,7 +320,7 @@ def extract_fields_from_text(text: str) -> dict[str, Any]:
         extracted["filing_status"] = "single"
 
     # ── Gender ─────────────────────────────────────────────────────────────
-    # Be careful — only extract if explicitly stated
+    # Be careful: only extract if explicitly stated
     if any(phrase in text_lower for phrase in ["i am a man", "i'm a man", "i am male", "i'm male"]):
         extracted["gender"] = "Male"
     elif any(phrase in text_lower for phrase in ["i am a woman", "i'm a woman", "i am female", "i'm female"]):
@@ -280,7 +329,9 @@ def extract_fields_from_text(text: str) -> dict[str, Any]:
     # ── 401(k) / IRA ──────────────────────────────────────────────────────
     if any(w in text_lower for w in ["401k", "401(k)"]):
         extracted["has_401k"] = True
-    if any(w in text_lower for w in ["ira", "roth"]):
+    # Word-bounded: a bare `"ira" in text` substring test also fires on
+    # "spiral", "admiral" and "Iran".
+    if re.search(r"\b(?:ira|iras|roth)\b", text_lower):
         extracted["has_ira"] = True
 
     # ── Dependents ─────────────────────────────────────────────────────────

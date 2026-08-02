@@ -1,20 +1,20 @@
 """
-Symbolic Rule Engine — Constraint Checker & Decision Logger
+Symbolic Rule Engine: Constraint Checker & Decision Logger
 ============================================================
 Core of PCA-MSE Module 3. Evaluates every portfolio recommendation
 against the codified compliance rule base, producing a deterministic,
 auditable trace of every rule evaluation.
 
 Unlike post-hoc SHAP/LIME (which approximate a black-box model's
-reasoning), this engine IS the reasoning — rules are deterministic
+reasoning), this engine IS the reasoning: rules are deterministic
 IF-THEN structures that produce the same output for the same input.
 
 This resolves Gap 3 (Post-Hoc Limitations) from the Literature Survey.
 
 References:
-    - Rogers (2026) — Built-in vs. bolt-on XAI (Paper 21)
-    - Bhattacharya (2026) — Algorithmic accountability (Paper 8)
-    - Evite et al. (2026) — The Trilemma (Paper 9)
+    - Rogers (2026): Built-in vs. bolt-on XAI (Paper 21)
+    - Bhattacharya (2026): Algorithmic accountability (Paper 8)
+    - Evite et al. (2026): The Trilemma (Paper 9)
 """
 
 from typing import Any

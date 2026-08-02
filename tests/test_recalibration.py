@@ -1,5 +1,5 @@
 """
-Test Suite — Reject & Recalibrate Loop
+Test Suite: Reject & Recalibrate Loop
 ========================================
 Verifies the PCA-MSE feedback loop:
     1. Recalibration corrections resolve violations
@@ -9,7 +9,7 @@ Verifies the PCA-MSE feedback loop:
 
 References:
     - PCA-MSE Architecture (Srivastava, 2026)
-    - Rogers (2026) — Built-in vs. bolt-on XAI
+    - Rogers (2026): Built-in vs. bolt-on XAI
 """
 
 import pytest
@@ -168,3 +168,51 @@ class TestAgentRecalibration:
         assert result.get("plan_status") == "complete"
         assert result.get("final_plan") is not None
         assert len(result.get("reasoning_trace", [])) >= 8
+
+
+class TestCorrectionDirection:
+    """R-02 is a ceiling and R-06 is a floor. The handlers were crossed: the
+    R-02 branch raised equity under a comment describing R-06, so its guard was
+    false exactly when R-02 had failed and an over-invested 60+ client was
+    never corrected. R-06 had no handler at all."""
+
+    CLIENT = {"age": 62, "risk_tolerance_score": 80, "retirement_age": 65,
+              "income": 100000, "debt_total": 0}
+
+    @staticmethod
+    def _equity(allocation):
+        return allocation["us_stocks"] + allocation["intl_stocks"]
+
+    def test_r02_lowers_equity_below_the_cap(self):
+        from src.agent.nodes import _apply_recalibration_corrections
+
+        over = {"us_stocks": 0.45, "intl_stocks": 0.25, "bonds": 0.20,
+                "reits": 0.05, "cash": 0.05}
+        corrected = _apply_recalibration_corrections(over, [{"rule_id": "R-02"}], self.CLIENT)
+        assert self._equity(corrected) <= 0.50, "R-02 is a ceiling, not a floor"
+        assert self._equity(corrected) < self._equity(over), "equity must come down"
+        assert abs(sum(corrected.values()) - 1.0) < 1e-6
+
+    def test_r06_raises_equity_above_the_floor(self):
+        from src.agent.nodes import _apply_recalibration_corrections
+
+        under = {"us_stocks": 0.20, "intl_stocks": 0.15, "bonds": 0.45,
+                 "reits": 0.10, "cash": 0.10}
+        corrected = _apply_recalibration_corrections(under, [{"rule_id": "R-06"}], self.CLIENT)
+        assert self._equity(corrected) >= 0.50, "R-06 is a floor"
+        assert abs(sum(corrected.values()) - 1.0) < 1e-6
+
+    def test_an_r02_breach_is_actually_resolved(self):
+        """End to end: the corrected portfolio must pass the rule it violated."""
+        from src.agent.nodes import _apply_recalibration_corrections
+        from src.symbolic.compliance_rules import get_rule_by_id
+
+        rule = get_rule_by_id("R-02")
+        over = {"us_stocks": 0.45, "intl_stocks": 0.25, "bonds": 0.20,
+                "reits": 0.05, "cash": 0.05}
+        assert not rule.condition(self.CLIENT, {"total_equity_pct": self._equity(over) * 100})
+
+        corrected = _apply_recalibration_corrections(over, [{"rule_id": "R-02"}], self.CLIENT)
+        assert rule.condition(self.CLIENT, {"total_equity_pct": self._equity(corrected) * 100}), (
+            "recalibration ran but the portfolio still breaches R-02"
+        )

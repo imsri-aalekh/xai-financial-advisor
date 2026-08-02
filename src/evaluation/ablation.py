@@ -13,8 +13,8 @@ Collects: compliance rate, avg risk score, explanation length,
 processing time, violation counts.
 
 References:
-    - Evite et al. (2026) — Trilemma (accuracy vs explainability vs compliance)
-    - Rogers (2026) — Built-in vs. bolt-on XAI
+    - Evite et al. (2026): Trilemma (accuracy vs explainability vs compliance)
+    - Rogers (2026): Built-in vs. bolt-on XAI
 """
 
 import time
@@ -26,16 +26,16 @@ from pathlib import Path
 from src.tools.risk_profiler import assess_risk_profile
 from src.tools.asset_allocator import allocate_portfolio
 from src.symbolic.rule_engine import SymbolicRuleEngine
-from src.neural.model import NeuralPredictionEngine
+from src.gradient_boosting.model import GradientBoostingEngine
 from src.xai.educator import generate_educator_explanation
 from src.xai.shap_explainer import compute_risk_shap_values
 from src.config import SYNTHETIC_DATA_DIR, ASSET_PARAMS
 
 
-def _build_portfolio_from_ml(neural: NeuralPredictionEngine, client: dict) -> dict:
+def _build_portfolio_from_ml(gb: GradientBoostingEngine, client: dict) -> dict:
     """Build a portfolio dict from ML predictions."""
-    risk_score = neural.predict_risk_score(client)
-    ml_weights = neural.predict_allocation(client, risk_score)
+    risk_score = gb.predict_risk_score(client)
+    ml_weights = gb.predict_allocation(client, risk_score)
     allocation = {
         "us_stocks": ml_weights.get("alloc_us_stocks", 0.30),
         "intl_stocks": ml_weights.get("alloc_intl_stocks", 0.15),
@@ -76,8 +76,8 @@ def run_ablation_study(n_samples: int = 200, seed: int = 42) -> dict[str, Any]:
     """
     np.random.seed(seed)
     engine = SymbolicRuleEngine()
-    neural = NeuralPredictionEngine()
-    neural_available = neural.load()
+    gb = GradientBoostingEngine()
+    gb_available = gb.load()
 
     df = pd.read_csv(SYNTHETIC_DATA_DIR / "training_data.csv")
     sample = df.sample(n=min(n_samples, len(df)), random_state=seed)
@@ -98,7 +98,7 @@ def run_ablation_study(n_samples: int = 200, seed: int = 42) -> dict[str, Any]:
         explanation_lengths = []
         processing_times = []
 
-        use_ml = config["ml"] and neural_available
+        use_ml = config["ml"] and gb_available
 
         for _, row in sample.iterrows():
             client = {
@@ -117,7 +117,7 @@ def run_ablation_study(n_samples: int = 200, seed: int = 42) -> dict[str, Any]:
 
             # Step 1: Generate portfolio
             if use_ml:
-                portfolio = _build_portfolio_from_ml(neural, client)
+                portfolio = _build_portfolio_from_ml(gb, client)
             else:
                 portfolio = _build_portfolio_from_rules(client)
 

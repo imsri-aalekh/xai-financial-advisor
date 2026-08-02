@@ -6,7 +6,7 @@
 
 ## 1. Introduction
 
-The proliferation of Artificial Intelligence (AI) in financial advisory services—spanning robo-advisors, credit scoring, portfolio optimization, and personal finance management—has been met with growing concern regarding the opacity of underlying machine learning models. The term "black box" has become synonymous with the trust deficit between AI systems and their end users: retail investors, financial advisors, and regulatory bodies alike.
+The proliferation of Artificial Intelligence (AI) in financial advisory services (spanning robo-advisors, credit scoring, portfolio optimization, and personal finance management) has been met with growing concern regarding the opacity of underlying machine learning models. The term "black box" has become synonymous with the trust deficit between AI systems and their end users: retail investors, financial advisors, and regulatory bodies alike.
 
 **Explainable AI (XAI)** has emerged as the primary response to this challenge. XAI encompasses a family of techniques and design philosophies aimed at making AI decision-making processes transparent, interpretable, and auditable. As of 2024–2026, the field has moved from theoretical advocacy to practical necessity, catalyzed by landmark regulations such as the **EU AI Act (Regulation (EU) 2024/1689)**, which entered into force on August 1, 2024, and classifies financial advisory AI as "high-risk."
 
@@ -110,7 +110,7 @@ These papers address the human dimension: how do investors, advisors, and risk o
 - Proposes exploring **evaluative AI** and **neurosymbolic AI** as alternatives to pure post-hoc explanation.
 - Emphasizes that **human oversight remains indispensable** despite automated capabilities.
 
-**Limitations**: Institutional report—not a peer-reviewed empirical study; recommendations are advisory rather than experimentally validated.
+**Limitations**: Institutional report, not a peer-reviewed empirical study; recommendations are advisory rather than experimentally validated.
 
 ---
 
@@ -152,7 +152,7 @@ The regulatory landscape has shifted dramatically, making XAI a legal mandate ra
 **Methodology**: Legal-technical analysis bridging quantitative financial models (Markowitz optimization) with regulatory frameworks.  
 **Key Findings**:
 - Bridges the gap between portfolio theory and law: demonstrates how **Markowitz mean-variance optimization**, when implemented as a neural network, becomes opaque and non-compliant under the EU AI Act.
-- Argues that XAI is not merely about transparency but about **"algorithmic accountability"**—the ability to trace and justify every decision back to its data source.
+- Argues that XAI is not merely about transparency but about **"algorithmic accountability"**: the ability to trace and justify every decision back to its data source.
 - Analyzes requirements under the **EU AI Act**, **India's DPDP Act**, and **GDPR Article 22** (right to explanation for automated decisions).
 
 **Limitations**: Primarily a legal analysis; does not propose or evaluate a technical solution.
@@ -165,7 +165,7 @@ The regulatory landscape has shifted dramatically, making XAI a legal mandate ra
 **Methodology**: Qualitative empirical study based on 20 semi-structured interviews with finance professionals (C-suite, developers, regulators).  
 **Key Findings**:
 - Reframes the simplistic "accuracy vs. explainability" trade-off as a **trilemma** involving **accuracy, compliance, and explainability**.
-- For practitioners, accuracy and compliance are **non-negotiable "hygiene factors"**—an AI system is a liability if it fails either.
+- For practitioners, accuracy and compliance are **non-negotiable "hygiene factors"**; an AI system is a liability if it fails either.
 - Explainability is prioritized relative to four competing factors: accuracy, compliance, **cost**, and **speed**.
 - Concludes that explainability is often treated as a **"nice-to-have"** in practice, deprioritized when budgets are tight.
 
@@ -186,7 +186,7 @@ The regulatory landscape has shifted dramatically, making XAI a legal mandate ra
 
 ### 2.4 Post-Hoc Explainability Techniques (SHAP, LIME, Counterfactuals)
 
-The technical core of XAI research—evaluating specific methods for explaining black-box financial models.
+The technical core of XAI research: evaluating specific methods for explaining black-box financial models.
 
 ---
 
@@ -287,7 +287,7 @@ The rapid rise of Large Language Models has introduced both powerful opportuniti
 - **No evidence of gender-based discrimination** was found, unlike patterns sometimes observed in human advice.
 - Some evidence of **home bias** exists (models over-recommend domestic assets).
 
-**Limitations**: Does not evaluate the *explainability* of the LLM's reasoning process itself—focuses on output quality rather than decision transparency.
+**Limitations**: Does not evaluate the *explainability* of the LLM's reasoning process itself; it focuses on output quality rather than decision transparency.
 
 ---
 
@@ -332,7 +332,7 @@ The rapid rise of Large Language Models has introduced both powerful opportuniti
 
 ### 2.6 Predictive & Compliant, Agentic & Hybrid Architectures
 
-The frontier of XAI research in finance—combining neural learning with symbolic reasoning for inherent explainability.
+The frontier of XAI research in finance: combining neural learning with symbolic reasoning for inherent explainability.
 
 ---
 
@@ -354,7 +354,7 @@ The frontier of XAI research in finance—combining neural learning with symboli
 **Venue**: *Scientific Journal of Artificial Intelligence and Blockchain Technologies*  
 **Methodology**: Evaluative review of AI's role in finance with focus on sustainability and ethics.  
 **Key Findings**:
-- Highlights the intersection of XAI with **ESG (Environmental, Social, and Governance)** investing—a growing area where explainability is needed to justify ESG scores and sustainable investment recommendations.
+- Highlights the intersection of XAI with **ESG (Environmental, Social, and Governance)** investing, a growing area where explainability is needed to justify ESG scores and sustainable investment recommendations.
 - Identifies **algorithmic bias** and **legal uncertainty** as the two largest barriers to widespread XAI adoption in finance.
 - Proposes that XAI should be viewed not just as a technical tool but as a mechanism for **"sustainable and ethical finance"**.
 
@@ -375,7 +375,7 @@ The frontier of XAI research in finance—combining neural learning with symboli
 
 ---
 
-#### Paper 24: FinErva — Multimodal Reasoning for Robo-Advisory (2025)
+#### Paper 24: FinErva: Multimodal Reasoning for Robo-Advisory (2025)
 **Title**: "FinErva: A Multimodal Reasoning Framework for Intelligent Robo-Advisory"  
 **Venue**: *PubMed Central / NIH*  
 **Methodology**: Framework combining financial knowledge graphs, NLP, and time-series analysis for robo-advisory.  
@@ -442,7 +442,7 @@ Based on the extensive review above, the following critical research gaps are id
 
 > **The most significant and recurring gap across all 25 papers.**
 
-Current XAI tools (SHAP, LIME, attention maps) produce outputs designed for data scientists and ML engineers—feature importance bar charts, Shapley value distributions, and surrogate decision trees. **Not a single reviewed paper demonstrates a production-ready system** that translates these technical outputs into personalized, plain-language, actionable financial advice for a retail investor with no technical background. Papers 4, 5, 6, and 23 identify this gap but offer only conceptual solutions without empirical validation.
+Current XAI tools (SHAP, LIME, attention maps) produce outputs designed for data scientists and ML engineers: feature importance bar charts, Shapley value distributions, and surrogate decision trees. **Not a single reviewed paper demonstrates a production-ready system** that translates these technical outputs into personalized, plain-language, actionable financial advice for a retail investor with no technical background. Papers 4, 5, 6, and 23 identify this gap but offer only conceptual solutions without empirical validation.
 
 ### Gap 2: Single-Audience Explanations
 
@@ -480,11 +480,11 @@ Paper 23 proposes the concept of XAI as an educational tool (not just a justific
 
 ## 5. Conclusion and Research Direction
 
-The literature clearly demonstrates that Explainable AI for Financial Advisory is a vibrant, rapidly evolving field. However, the field remains **fragmented**: regulatory researchers study compliance, ML researchers study SHAP/LIME accuracy, HCI researchers study trust, and fintech practitioners build robo-advisors—but very few papers attempt to **unify** these perspectives into a single, cohesive system.
+The literature clearly demonstrates that Explainable AI for Financial Advisory is a vibrant, rapidly evolving field. However, the field remains **fragmented**: regulatory researchers study compliance, ML researchers study SHAP/LIME accuracy, HCI researchers study trust, and fintech practitioners build robo-advisors, but very few papers attempt to **unify** these perspectives into a single, cohesive system.
 
 The most promising research direction for a novel thesis contribution lies at the intersection of these gaps:
 
-> **A Predictive & Compliant, multi-stakeholder architecture that provides intrinsically explainable financial advisory with dual-layer outputs—one that educates the retail investor in plain language while simultaneously generating deterministic audit trails for regulatory compliance—and does so continuously across dynamic market conditions.**
+> **A Predictive & Compliant, multi-stakeholder architecture that provides intrinsically explainable financial advisory with dual-layer outputs (one that educates the retail investor in plain language while simultaneously generating deterministic audit trails for regulatory compliance), and does so continuously across dynamic market conditions.**
 
 This would address Gaps 1, 2, 3, 4, and 7 simultaneously, positioning the thesis as a genuine advancement over the current state of the art rather than an incremental contribution.
 
@@ -501,7 +501,7 @@ This would address Gaps 1, 2, 3, 4, and 7 simultaneously, positioning the thesis
 7. XAI World Conference (2025). "The White Box Paradox: When Transparency Fails to Calibrate Trust." *Proceedings*.
 8. Bhattacharya, P. (2026). "Explainable AI (XAI) in Financial Advisory: Legal, Ethical, and Quantitative Challenges." *IJARSCT*.
 9. Evite, P. M., Svetlova, E., & Bucur, D. (2026). "Trade-offs in Financial AI: Explainability in a Trilemma with Accuracy and Compliance." *arXiv:2602.01368*.
-10. European Union (2024). Regulation (EU) 2024/1689 — The EU AI Act. *Official Journal of the European Union*.
+10. European Union (2024). Regulation (EU) 2024/1689: The EU AI Act. *Official Journal of the European Union*.
 11. Adom, I. T. et al. (2025). "Comparative Analysis of LIME and SHAP in Loan Approval Systems." *MECS Press*.
 12. Salih, A. M. et al. (2024). "A Perspective on Explainable AI Methods: SHAP and LIME." *arXiv*.
 13. IJCAI (2024). "Backtracking Counterfactual Fairness for Financial Decision-Making." *IJCAI 2024 Proceedings*.

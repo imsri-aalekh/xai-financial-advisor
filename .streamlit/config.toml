@@ -1,14 +1,19 @@
+# Kept in sync with src/app/theme.py. The previous config declared a dark
+# GitHub theme while the injected CSS forced a light one, so Streamlit's own
+# widgets fought the page and every chart label rendered white-on-white.
 [theme]
-primaryColor = "#7b2ff7"
-backgroundColor = "#0d1117"
-secondaryBackgroundColor = "#161b22"
-textColor = "#c9d1d9"
+base = "light"
+primaryColor = "#2BB07F"
+backgroundColor = "#F4F7FA"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F295B"
 font = "sans serif"
 
 [server]
 headless = true
 port = 8501
-enableCORS = false
+# enableCORS is intentionally left at its default: setting it false while
+# enableXsrfProtection is true is contradictory and Streamlit warns on boot.
 enableXsrfProtection = true
 
 [browser]

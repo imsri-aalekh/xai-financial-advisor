@@ -22,11 +22,11 @@ from src.symbolic.rule_engine import SymbolicRuleEngine
 from src.xai.shap_explainer import compute_risk_shap_values
 from src.xai.educator import generate_educator_explanation
 from src.xai.auditor import generate_auditor_log
-from src.neural.model import NeuralPredictionEngine
+from src.gradient_boosting.model import GradientBoostingEngine
 
-# ── Initialize Neural Engine (loads if models exist) ─────────────────────────
-_neural_engine = NeuralPredictionEngine()
-_neural_available = _neural_engine.load()
+# ── Initialize Gradient Boosting Engine (loads if models exist) ─────────────────────────
+_gb_engine = GradientBoostingEngine()
+_gb_available = _gb_engine.load()
 
 
 def _add_reasoning_step(
@@ -116,11 +116,11 @@ def risk_assessment_node(state: dict[str, Any]) -> dict[str, Any]:
     )
 
     # ── Execute Tool (ML model or rule-based) ─────────────────────────────
-    if _neural_available:
-        action = "Calling Neural Risk Predictor (Gradient Boosting) with client features."
+    if _gb_available:
+        action = "Calling Gradient Boosting Risk Predictor with client features."
 
         # Get ML prediction
-        ml_risk_score = _neural_engine.predict_risk_score(client)
+        ml_risk_score = _gb_engine.predict_risk_score(client)
 
         # Map to category
         if ml_risk_score < 20:
@@ -141,12 +141,12 @@ def risk_assessment_node(state: dict[str, Any]) -> dict[str, Any]:
         risk_result = rule_result.copy()
         risk_result["composite_score"] = ml_risk_score
         risk_result["risk_category"] = ml_category
-        risk_result["prediction_method"] = "neural_gradient_boosting"
+        risk_result["prediction_method"] = "gradient_boosting"
         risk_result["rule_based_score"] = rule_result["composite_score"]
         risk_result["rule_based_category"] = rule_result["risk_category"]
 
         observation = (
-            f"Risk assessment complete (Neural Engine — Gradient Boosting).\n"
+            f"Risk assessment complete (Gradient Boosting Engine).\n"
             f"  ML Predicted Score: {ml_risk_score}/100 → {ml_category}\n"
             f"  Rule-Based Score: {rule_result['composite_score']}/100 → {rule_result['risk_category']}\n"
             f"  Delta: {abs(ml_risk_score - rule_result['composite_score']):.2f} points\n"
@@ -183,7 +183,7 @@ def _apply_recalibration_corrections(
 ) -> dict[str, float]:
     """
     Apply targeted corrections to allocation weights based on violation details.
-    This is the core of the "Recalibrate" step — adjusting weights to resolve
+    This is the core of the "Recalibrate" step: adjusting weights to resolve
     specific compliance failures while minimizing overall portfolio disruption.
     """
     corrected = dict(allocation)
@@ -201,8 +201,30 @@ def _apply_recalibration_corrections(
                 corrected["bonds"] += (total_eq - 0.38) * 0.7
                 corrected["cash"] += (total_eq - 0.38) * 0.3
 
-        # R-02: Age < 30 aggressive → equity >= 50%
+        # R-02: Clients aged 60+ must have equity <= 50%.
+        #
+        # This handler used to hold the opposite correction: it raised equity
+        # when `total_eq < 0.50`, under a comment reading "Age < 30 aggressive
+        # → equity >= 50%". R-02 is a ceiling, so the guard was false exactly
+        # when the rule had failed: a 60+ client over the equity cap was never
+        # corrected at all, and the Reject & Recalibrate loop spent its whole
+        # attempt budget re-proposing the same non-compliant portfolio. The
+        # raise-equity logic belongs to R-06 and now lives there.
         elif rule_id == "R-02":
+            total_eq = corrected["us_stocks"] + corrected["intl_stocks"]
+            if total_eq > 0.50:
+                target_eq = 0.48  # Undershoot the cap to leave a buffer.
+                scale = target_eq / total_eq
+                shed = total_eq - target_eq
+                corrected["us_stocks"] *= scale
+                corrected["intl_stocks"] *= scale
+                corrected["bonds"] += shed * 0.7
+                corrected["cash"] += shed * 0.3
+
+        # R-06: Aggressive clients (risk > 75) should have equity >= 50%.
+        # Previously unhandled, so a soft breach here was reported and never
+        # acted on.
+        elif rule_id == "R-06":
             total_eq = corrected["us_stocks"] + corrected["intl_stocks"]
             if total_eq < 0.50:
                 deficit = 0.52 - total_eq
@@ -301,13 +323,13 @@ def allocation_node(state: dict[str, Any]) -> dict[str, Any]:
         )
         action = "placeholder"  # Set below
 
-        if _neural_available:
+        if _gb_available:
             action = (
-                f"Calling Neural Allocation Predictor (Gradient Boosting) with "
+                f"Calling Gradient Boosting Allocation Predictor with "
                 f"risk_score={risk['composite_score']}, "
                 f"years_to_retirement={risk['years_to_retirement']}."
             )
-            ml_weights = _neural_engine.predict_allocation(client, risk["composite_score"])
+            ml_weights = _gb_engine.predict_allocation(client, risk["composite_score"])
             allocation = {
                 "us_stocks": ml_weights.get("alloc_us_stocks", 0.35),
                 "intl_stocks": ml_weights.get("alloc_intl_stocks", 0.15),
@@ -368,7 +390,7 @@ def allocation_node(state: dict[str, Any]) -> dict[str, Any]:
         )
         rule_based_alloc = rule_alloc["allocation"]
         compare_note = (
-            f"\n  Rule-based comparison — Equity: {rule_alloc['total_equity_pct']}% "
+            f"\n  Rule-based comparison. Equity: {rule_alloc['total_equity_pct']}% "
             f"vs ML: {round(total_equity * 100, 1)}%"
         )
     else:
@@ -376,7 +398,7 @@ def allocation_node(state: dict[str, Any]) -> dict[str, Any]:
         compare_note = ""
 
     method_label = "recalibrated" if is_recalibration else (
-        "neural_gradient_boosting" if _neural_available else "rule_based"
+        "gradient_boosting" if _gb_available else "rule_based"
     )
     step_name = f"Portfolio Recalibration #{recal_count}" if is_recalibration else "Portfolio Allocation"
 
@@ -396,7 +418,7 @@ def allocation_node(state: dict[str, Any]) -> dict[str, Any]:
         "total_fixed_pct": round(total_fixed * 100, 1),
         "reasoning": (
             f"Portfolio {'Recalibration' if is_recalibration else 'Allocation'} "
-            f"({method_label} — {risk['risk_category']} profile):\n"
+            f"({method_label}, {risk['risk_category']} profile):\n"
             f"  • Total Equity: {total_equity * 100:.1f}%\n"
             f"  • Total Fixed: {total_fixed * 100:.1f}%\n"
             f"  • Expected Return: {expected_return * 100:.2f}%\n"
@@ -594,7 +616,7 @@ def synthesize_plan_node(state: dict[str, Any]) -> dict[str, Any]:
     observation = (
         f"Financial plan synthesized successfully.\n"
         f"  Plan Rating: {plan_rating}\n"
-        f"  Key Metric — Retirement Success Probability: "
+        f"  Key Metric, Retirement Success Probability: "
         f"{retirement['success_probability']}%\n"
         f"  {len(plan_summary['recommendations'])} recommendations generated."
     )
@@ -693,7 +715,7 @@ def symbolic_validation_node(state: dict[str, Any]) -> dict[str, Any]:
             "attempt": recal_count + 1,
             "violations": [v["rule_id"] for v in result["violations"]],
             "portfolio_snapshot": dict(allocation.get("allocation", {})),
-            "verdict": "REJECTED — recalibrating" if needs_recal else "ACCEPTED with warnings",
+            "verdict": "REJECTED: recalibrating" if needs_recal else "ACCEPTED with warnings",
         })
 
     step_name = f"Symbolic Validation{recal_label} (PCA-MSE)"
@@ -721,7 +743,7 @@ def explanation_node(state: dict[str, Any]) -> dict[str, Any]:
         - Layer 1 (The Educator): Personalized natural language for the investor
         - Layer 2 (The Auditor): Structured JSON audit trail for compliance
 
-    This addresses Gap 2 (Single-Audience Explanations) — serving both
+    This addresses Gap 2 (Single-Audience Explanations): serving both
     retail investors and regulators from a single architecture.
     """
     client = state["client"]

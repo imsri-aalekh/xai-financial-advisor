@@ -2,7 +2,7 @@
 Market Event Simulator & Proactive Explainer
 ==============================================
 PCA-MSE Module 5. Simulates market events and generates proactive
-explanations — notifying users BEFORE portfolio actions rather
+explanations: notifying users BEFORE portfolio actions rather
 than justifying them AFTER the fact.
 
 This directly addresses Gap 4 (Static Explanations for Dynamic Markets)
@@ -15,7 +15,7 @@ power a production system.
 
 References:
     - Gap 4 from Literature Survey (2024–2026)
-    - Green (2025) — Dynamic personalization (Paper 18)
+    - Green (2025): Dynamic personalization (Paper 18)
 """
 
 from typing import Any
@@ -125,7 +125,7 @@ def generate_proactive_explanation(
     Generate a proactive explanation for a market event.
 
     Instead of explaining AFTER a portfolio change, this module
-    explains BEFORE — telling the user what's happening in the
+    explains BEFORE: telling the user what's happening in the
     market and what the system might do about it.
 
     Args:
@@ -178,7 +178,7 @@ def _generate_simple_explanation(
     ]
 
     if total < 0.05:
-        lines.append(f"Good news — this barely affects your investments! 😊")
+        lines.append(f"Good news: this barely affects your investments! 😊")
         lines.append(f"Only about {total*100:.0f}% of your portfolio is in the affected area.")
     elif total < 0.20:
         lines.append(f"This affects a small part of your investments ({total*100:.0f}%).")
@@ -225,7 +225,7 @@ def _generate_technical_explanation(
 ) -> str:
     """Generate expert-level proactive explanation."""
     lines = [
-        f"📢 MARKET EVENT ALERT — {event['event_id']}",
+        f"📢 MARKET EVENT ALERT: {event['event_id']}",
         f"   Category: {event['category']} | Severity: {event['severity']}",
         f"   {event['headline']}",
         f"",
@@ -240,9 +240,9 @@ def _generate_technical_explanation(
     lines.append(f"")
 
     if total > 0.20:
-        lines.append(f"   Action: REVIEW_RECOMMENDED — exposure exceeds 20% threshold")
+        lines.append(f"   Action: REVIEW_RECOMMENDED, exposure exceeds 20% threshold")
         lines.append(f"   Potential trigger for Rule R-03 (diversification) if sustained")
     else:
-        lines.append(f"   Action: MONITOR — below rebalancing threshold")
+        lines.append(f"   Action: MONITOR, below rebalancing threshold")
 
     return "\n".join(lines)

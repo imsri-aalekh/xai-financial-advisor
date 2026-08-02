@@ -1,0 +1,108 @@
+{
+  "_comment": [
+    "Stress-test clients for demonstrating the Symbolic Rule Engine and the",
+    "Reject & Recalibrate loop live. Each profile is chosen so the gradient",
+    "boosting model's FIRST proposed portfolio breaks a specific rule, forcing",
+    "the engine to intervene.",
+    "",
+    "Every 'observed' block below was produced by running the real agent, not",
+    "predicted. Re-verify with tests/test_compliance_scenarios.py after any",
+    "change to the model, the allocator or the rule base. A scenario that has",
+    "silently stopped failing is worse than no scenario at all, because it",
+    "would be demonstrated as evidence of something that is no longer true."
+  ],
+  "scenarios": [
+    {
+      "id": "SCEN_R05",
+      "label": "Cautious young saver",
+      "breaks": "R-05",
+      "severity": "hard",
+      "demonstrates": "A hard rule is breached, the plan is rejected, and the agent corrects it automatically.",
+      "story": "24, four decades from retirement, and deeply risk-averse. The model reaches for growth because the horizon is long; rule R-05 caps a conservative client at 35% equity and rejects it.",
+      "observed": {
+        "first_proposal_equity_pct": 49.9,
+        "violated": ["R-05"],
+        "recalibrations": 1,
+        "final_equity_pct": 33.0,
+        "final_verdict": "COMPLIANT"
+      },
+      "profile": {
+        "name": "Priya Nair", "age": 24, "gender": "Prefer not to say",
+        "income": 100000, "monthly_expenses": 3000, "current_savings": 1000,
+        "monthly_contribution": 1000, "retirement_age": 66,
+        "risk_tolerance_score": 0, "investment_experience_years": 0,
+        "filing_status": "single", "has_401k": true, "employer_match_pct": 4.0,
+        "has_ira": false, "debt_total": 0, "dependents": 0, "literacy_level": 3
+      }
+    },
+    {
+      "id": "SCEN_R08",
+      "label": "Retiring in four years",
+      "breaks": "R-08",
+      "severity": "hard",
+      "demonstrates": "Age and horizon override a client's own stated appetite for risk.",
+      "story": "57, retiring at 61, and wants maximum risk after thirty years of investing. Rule R-08 caps anyone within five years of retirement at 35% equity, whatever they ask for, because there is no time to recover from a crash.",
+      "observed": {
+        "first_proposal_equity_pct": 35.8,
+        "violated": ["R-08"],
+        "recalibrations": 1,
+        "final_equity_pct": 33.0,
+        "final_verdict": "COMPLIANT"
+      },
+      "profile": {
+        "name": "Gerald Foster", "age": 57, "gender": "Prefer not to say",
+        "income": 100000, "monthly_expenses": 3000, "current_savings": 5000000,
+        "monthly_contribution": 1000, "retirement_age": 61,
+        "risk_tolerance_score": 100, "investment_experience_years": 30,
+        "filing_status": "single", "has_401k": true, "employer_match_pct": 4.0,
+        "has_ira": false, "debt_total": 0, "dependents": 0, "literacy_level": 3
+      }
+    },
+    {
+      "id": "SCEN_R07",
+      "label": "Debt-heavy mid-career",
+      "breaks": "R-07",
+      "severity": "soft",
+      "demonstrates": "A soft rule is recorded and surfaced, but does NOT trigger a correction: the hard/soft distinction, made visible.",
+      "story": "41, earning $100k, carrying $650k of debt. Rule R-07 advises capping equity at 45% when debt exceeds 40% of income. It is advisory, so the plan is flagged and still approved.",
+      "observed": {
+        "first_proposal_equity_pct": 60.2,
+        "violated": ["R-07"],
+        "recalibrations": 0,
+        "final_equity_pct": 60.2,
+        "final_verdict": "COMPLIANT"
+      },
+      "profile": {
+        "name": "Marcus Webb", "age": 41, "gender": "Prefer not to say",
+        "income": 100000, "monthly_expenses": 3000, "current_savings": 100000,
+        "monthly_contribution": 1000, "retirement_age": 65,
+        "risk_tolerance_score": 70, "investment_experience_years": 5,
+        "filing_status": "single", "has_401k": true, "employer_match_pct": 4.0,
+        "has_ira": false, "debt_total": 650000, "dependents": 0, "literacy_level": 3
+      }
+    },
+    {
+      "id": "SCEN_CLEAN",
+      "label": "Textbook case (passes everything)",
+      "breaks": null,
+      "severity": null,
+      "demonstrates": "The control. All 11 rules pass first time and the loop never engages: the baseline the others are contrasted against.",
+      "story": "35, steady income, moderate appetite for risk, thirty years to go. The model's first proposal is already compliant.",
+      "observed": {
+        "first_proposal_equity_pct": 60.1,
+        "violated": [],
+        "recalibrations": 0,
+        "final_equity_pct": 60.1,
+        "final_verdict": "COMPLIANT"
+      },
+      "profile": {
+        "name": "Sarah Chen", "age": 35, "gender": "Prefer not to say",
+        "income": 100000, "monthly_expenses": 3500, "current_savings": 100000,
+        "monthly_contribution": 2000, "retirement_age": 65,
+        "risk_tolerance_score": 55, "investment_experience_years": 6,
+        "filing_status": "single", "has_401k": true, "employer_match_pct": 4.0,
+        "has_ira": false, "debt_total": 15000, "dependents": 0, "literacy_level": 3
+      }
+    }
+  ]
+}

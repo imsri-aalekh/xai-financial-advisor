@@ -1,5 +1,5 @@
 """
-Layer 1: The Educator — LLM-Powered Natural Language Explanations
+Layer 1: The Educator: LLM-Powered Natural Language Explanations
 ==================================================================
 PCA-MSE Module 4a. Translates symbolic rule traces and portfolio
 decisions into personalized, educational natural language advice.
@@ -12,9 +12,9 @@ The Adaptive Literacy Module adjusts explanation depth based on the
 client's financial literacy level (1=beginner to 5=expert).
 
 References:
-    - Litty (2024) — Transparency-trust loop (Paper 4)
-    - IJFMR (2026) — XAI as educational tool (Paper 23)
-    - Wilson (2025) — Multi-stakeholder explainability (Paper 5)
+    - Litty (2024): Transparency-trust loop (Paper 4)
+    - IJFMR (2026): XAI as educational tool (Paper 23)
+    - Wilson (2025): Multi-stakeholder explainability (Paper 5)
 """
 
 from typing import Any
@@ -24,31 +24,31 @@ import os
 # ── Adaptive Literacy Templates ──────────────────────────────────────────────
 
 LITERACY_PROMPTS = {
-    1: (  # Beginner — simple analogies, no jargon
+    1: (  # Beginner: simple analogies, no jargon
         "You are a friendly financial advisor explaining investment decisions to someone "
         "who has never invested before. Use simple everyday analogies (like 'think of it "
         "like a savings jar'), avoid ALL financial jargon, and focus on how this helps "
         "their personal life goals. Keep it warm and encouraging. Use short sentences."
     ),
-    2: (  # Basic — some terms, defined inline
+    2: (  # Basic: some terms, defined inline
         "You are a patient financial advisor explaining decisions to someone with basic "
         "financial knowledge. You can use terms like 'stocks', 'bonds', and 'portfolio' "
         "but briefly define any technical concepts in parentheses. Focus on the 'why' "
         "behind each decision and how it connects to their specific goals."
     ),
-    3: (  # Intermediate — standard financial terms
+    3: (  # Intermediate: standard financial terms
         "You are a professional financial advisor providing a clear explanation. Use "
         "standard financial terms (equities, fixed income, allocation, diversification) "
         "without definitions. Explain the reasoning behind portfolio decisions, including "
         "risk-return trade-offs and market context. Be concise but thorough."
     ),
-    4: (  # Advanced — quantitative detail
+    4: (  # Advanced: quantitative detail
         "You are briefing a financially sophisticated client. Include specific numbers, "
         "percentages, risk metrics (Sharpe ratio, volatility), and reference the specific "
         "rules that drove decisions (e.g., 'Rule R-01 triggered due to age-risk ceiling'). "
         "Be precise and data-driven."
     ),
-    5: (  # Expert — technical with rule references
+    5: (  # Expert: technical with rule references
         "You are providing a technical briefing to a finance professional. Include exact "
         "rule IDs, constraint boundaries, SHAP feature attributions, and regulatory "
         "references (EU AI Act Article 13, MiFID II). Use quantitative language and "
@@ -285,7 +285,7 @@ def _generate_with_template(
     if literacy <= 2:
         lines.append(
             f"\nHi {name.split()[0]}! 👋 Here's a simple breakdown of your "
-            f"investment plan. Think of your portfolio like a balanced meal — "
+            f"investment plan. Think of your portfolio like a balanced meal: "
             f"you need different types of 'food groups' (investments) to stay "
             f"healthy financially.\n"
         )
@@ -298,11 +298,11 @@ def _generate_with_template(
     # ── Risk Profile ─────────────────────────────────────────────────────
     if literacy <= 2:
         risk_analogy = {
-            "Conservative": "careful and steady — like a savings account that grows slowly but safely",
+            "Conservative": "careful and steady, like a savings account that grows slowly but safely",
             "Moderately Conservative": "mostly careful with a little bit of growth potential",
-            "Moderate": "balanced — a mix of safe and growth investments",
-            "Moderately Aggressive": "growth-focused — willing to accept some ups and downs",
-            "Aggressive": "bold and growth-focused — comfortable with big swings for bigger potential gains",
+            "Moderate": "balanced, a mix of safe and growth investments",
+            "Moderately Aggressive": "growth-focused, willing to accept some ups and downs",
+            "Aggressive": "bold and growth-focused, comfortable with big swings for bigger potential gains",
         }
         lines.append(f"🎯 Your Investment Style: {risk_cat}")
         lines.append(f"   This means you're {risk_analogy.get(risk_cat, 'balanced')}.\n")
@@ -320,8 +320,8 @@ def _generate_with_template(
     # ── Portfolio Allocation ──────────────────────────────────────────────
     if literacy <= 2:
         lines.append(f"💰 How We're Investing Your Money:")
-        lines.append(f"   • {equity_pct}% in growth investments (stocks) — these can grow faster but bounce around more")
-        lines.append(f"   • {fixed_pct}% in stable investments (bonds & cash) — these grow slower but are much steadier")
+        lines.append(f"   • {equity_pct}% in growth investments (stocks). These can grow faster but bounce around more")
+        lines.append(f"   • {fixed_pct}% in stable investments (bonds & cash). These grow slower but are much steadier")
         lines.append(f"\n   Because you have {years} years until retirement at age {ret_age},")
         if years > 15:
             lines.append(f"   we have more room for growth investments since you have time to ride out any bumps.\n")
@@ -368,7 +368,7 @@ def _generate_with_template(
                 lines.append(f"   You have about a {success}% chance of meeting your retirement goals.")
             else:
                 lines.append(f"⚠️  Retirement Outlook: We should talk about ways to improve your plan.")
-                lines.append(f"   Currently, there's a {success}% chance of meeting your goals — let's boost that!")
+                lines.append(f"   Currently, there's a {success}% chance of meeting your goals. Let's boost that!")
         else:
             lines.append(f"🏖️  Retirement Probability: {success}%")
             if retirement_projection.get("income_replacement_pct"):

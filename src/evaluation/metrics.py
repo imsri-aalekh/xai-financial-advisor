@@ -4,14 +4,14 @@ PCA-MSE Evaluation Metrics
 Quantitative evaluation framework for the dissertation.
 
 Metrics:
-    1. Compliance Interception Rate — % of non-compliant ML portfolios caught
-    2. Recalibration Success Rate — % of violations resolved by the loop
-    3. SHAP Faithfulness Score — Do SHAP explanations actually reflect model behaviour?
-    4. Explanation Coverage Score — % of triggered rules mentioned in educator output
+    1. Compliance Interception Rate: % of non-compliant ML portfolios caught
+    2. Recalibration Success Rate: % of violations resolved by the loop
+    3. SHAP Faithfulness Score: Do SHAP explanations actually reflect model behaviour?
+    4. Explanation Coverage Score: % of triggered rules mentioned in educator output
 
 References:
-    - Evite et al. (2026) — Trilemma: accuracy, explainability, compliance
-    - Adom et al. (2025) — SHAP vs LIME comparative framework
+    - Evite et al. (2026): Trilemma: accuracy, explainability, compliance
+    - Adom et al. (2025): SHAP vs LIME comparative framework
 """
 
 import numpy as np
@@ -22,7 +22,7 @@ from pathlib import Path
 from src.tools.risk_profiler import assess_risk_profile
 from src.tools.asset_allocator import allocate_portfolio
 from src.symbolic.rule_engine import SymbolicRuleEngine
-from src.neural.model import NeuralPredictionEngine
+from src.gradient_boosting.model import GradientBoostingEngine
 from src.xai.shap_explainer import compute_risk_shap_values
 from src.config import SYNTHETIC_DATA_DIR, ASSET_PARAMS
 
@@ -39,8 +39,8 @@ def compliance_interception_rate(n_samples: int = 500, seed: int = 42) -> dict[s
     """
     np.random.seed(seed)
     engine = SymbolicRuleEngine()
-    neural = NeuralPredictionEngine()
-    neural_available = neural.load()
+    gb = GradientBoostingEngine()
+    gb_available = gb.load()
 
     df = pd.read_csv(SYNTHETIC_DATA_DIR / "training_data.csv")
     sample = df.sample(n=min(n_samples, len(df)), random_state=seed)
@@ -62,9 +62,9 @@ def compliance_interception_rate(n_samples: int = 500, seed: int = 42) -> dict[s
         }
         years_to_ret = client["retirement_age"] - client["age"]
 
-        if neural_available:
-            risk_score = neural.predict_risk_score(client)
-            ml_weights = neural.predict_allocation(client, risk_score)
+        if gb_available:
+            risk_score = gb.predict_risk_score(client)
+            ml_weights = gb.predict_allocation(client, risk_score)
             allocation = {
                 "us_stocks": ml_weights.get("alloc_us_stocks", 0.30),
                 "intl_stocks": ml_weights.get("alloc_intl_stocks", 0.15),
@@ -123,8 +123,8 @@ def recalibration_success_rate(n_samples: int = 200, seed: int = 42) -> dict[str
 
     np.random.seed(seed)
     engine = SymbolicRuleEngine()
-    neural = NeuralPredictionEngine()
-    neural_available = neural.load()
+    gb = GradientBoostingEngine()
+    gb_available = gb.load()
 
     df = pd.read_csv(SYNTHETIC_DATA_DIR / "training_data.csv")
     sample = df.sample(n=min(n_samples, len(df)), random_state=seed)
@@ -145,9 +145,9 @@ def recalibration_success_rate(n_samples: int = 200, seed: int = 42) -> dict[str
             "debt_total": float(row.get("debt_total", 0)),
         }
 
-        if neural_available:
-            risk_score = neural.predict_risk_score(client)
-            ml_weights = neural.predict_allocation(client, risk_score)
+        if gb_available:
+            risk_score = gb.predict_risk_score(client)
+            ml_weights = gb.predict_allocation(client, risk_score)
             allocation = {
                 "us_stocks": ml_weights.get("alloc_us_stocks", 0.30),
                 "intl_stocks": ml_weights.get("alloc_intl_stocks", 0.15),
@@ -223,9 +223,9 @@ def shap_faithfulness_score(n_samples: int = 100, seed: int = 42) -> dict[str, A
         Dict with faithfulness scores and violation counts.
     """
     np.random.seed(seed)
-    neural = NeuralPredictionEngine()
-    if not neural.load():
-        return {"error": "Neural models not available", "faithfulness_score": 0.0}
+    gb = GradientBoostingEngine()
+    if not gb.load():
+        return {"error": "Gradient boosting models not available", "faithfulness_score": 0.0}
 
     df = pd.read_csv(SYNTHETIC_DATA_DIR / "training_data.csv")
     sample = df.sample(n=min(n_samples, len(df)), random_state=seed)
@@ -247,7 +247,7 @@ def shap_faithfulness_score(n_samples: int = 100, seed: int = 42) -> dict[str, A
         }
 
         # Get baseline prediction
-        base_score = neural.predict_risk_score(client)
+        base_score = gb.predict_risk_score(client)
 
         # Get SHAP values
         risk_result = assess_risk_profile(client)
@@ -291,8 +291,8 @@ def shap_faithfulness_score(n_samples: int = 100, seed: int = 42) -> dict[str, A
             client_perturbed_bot[bottom_client_field] = int(client_perturbed_bot[bottom_client_field] * 1.2)
 
         try:
-            top_delta = abs(neural.predict_risk_score(client_perturbed_top) - base_score)
-            bot_delta = abs(neural.predict_risk_score(client_perturbed_bot) - base_score)
+            top_delta = abs(gb.predict_risk_score(client_perturbed_top) - base_score)
+            bot_delta = abs(gb.predict_risk_score(client_perturbed_bot) - base_score)
         except Exception:
             continue
 

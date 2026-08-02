@@ -205,7 +205,7 @@ def allocate_portfolio(
     if glide_path_applied:
         reasoning_parts.append(
             f"  • ⚠ Glide-path adjustment applied: {years_to_retirement} years "
-            f"to retirement — reduced equity, increased bonds/cash"
+            f"to retirement, so equity was reduced and bonds/cash increased"
         )
     else:
         reasoning_parts.append(

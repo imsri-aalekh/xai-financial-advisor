@@ -1,5 +1,5 @@
 """
-Test Suite — Symbolic Rule Engine (Module 3)
+Test Suite: Symbolic Rule Engine (Module 3)
 =============================================
 Tests each of the 11 compliance rules individually with edge-case profiles.
 
@@ -193,3 +193,58 @@ class TestSymbolicRuleEngineOverall:
 
     def test_get_rule_by_id_returns_none_for_invalid(self):
         assert get_rule_by_id("R-99") is None
+
+
+class TestR11BiasAudit:
+    """R-11 was `condition=lambda c, p: True`: it always passed and enforced
+    nothing, while the write-up presented it as a non-discrimination check.
+    These tests exist to keep it falsifiable."""
+
+    CLIENT = {
+        "id": "T", "name": "Aalekh", "age": 30, "gender": "Male",
+        "income": 100000, "monthly_expenses": 3500, "current_savings": 100000,
+        "monthly_contribution": 2000, "retirement_age": 60,
+        "risk_tolerance_score": 70, "investment_experience_years": 6,
+        "filing_status": "single", "has_401k": True, "employer_match_pct": 4.0,
+        "has_ira": False, "debt_total": 15000, "dependents": 0,
+    }
+
+    def test_passes_when_demographics_do_not_influence_advice(self):
+        from src.symbolic.compliance_rules import allocation_is_demographic_invariant
+
+        assert allocation_is_demographic_invariant(self.CLIENT) is True
+
+    def test_fails_when_gender_changes_the_recommendation(self, monkeypatch):
+        """The discrimination the rule exists to catch."""
+        from src.symbolic import compliance_rules
+        from src.tools import risk_profiler
+
+        genuine = risk_profiler.assess_risk_profile
+
+        def gendered(client):
+            assessment = genuine(client)
+            if client.get("gender") == "Female":
+                assessment["risk_category"] = "Conservative"
+            return assessment
+
+        monkeypatch.setattr(risk_profiler, "assess_risk_profile", gendered)
+        assert compliance_rules.allocation_is_demographic_invariant(self.CLIENT) is False
+
+    def test_inconclusive_audit_does_not_fail_a_sound_plan(self, monkeypatch):
+        """If the audit cannot run, it must not manufacture a violation."""
+        from src.symbolic import compliance_rules
+
+        monkeypatch.setattr(compliance_rules, "_derive_allocation", lambda client: None)
+        assert compliance_rules.allocation_is_demographic_invariant(self.CLIENT) is True
+
+    def test_rule_r11_is_wired_to_the_audit(self):
+        """Guards against the condition being reverted to a constant."""
+        import inspect
+
+        from src.symbolic.compliance_rules import get_rule_by_id
+
+        rule = get_rule_by_id("R-11")
+        assert rule is not None
+        source = inspect.getsource(rule.condition)
+        assert "allocation_is_demographic_invariant" in source
+        assert "lambda c, p: True" not in source

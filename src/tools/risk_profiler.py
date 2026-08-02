@@ -161,11 +161,11 @@ def assess_risk_profile(client: dict[str, Any]) -> dict[str, Any]:
 
     if composite_score >= 70:
         reasoning_parts.append(
-            "  • HIGH risk capacity — client can absorb significant volatility"
+            "  • HIGH risk capacity: client can absorb significant volatility"
         )
     elif composite_score <= 30:
         reasoning_parts.append(
-            "  • LOW risk capacity — capital preservation is the priority"
+            "  • LOW risk capacity: capital preservation is the priority"
         )
 
     return {

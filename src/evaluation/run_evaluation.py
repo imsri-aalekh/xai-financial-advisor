@@ -33,7 +33,7 @@ RESULTS_DIR = Path(__file__).parent.parent.parent / "data" / "evaluation_results
 
 
 def run_all_metrics(quick: bool = False) -> dict:
-    """Run all 3 fast metrics (coverage excluded — requires full agent runs)."""
+    """Run all 3 fast metrics (coverage excluded: requires full agent runs)."""
     n = 100 if quick else 500
     n_shap = 50 if quick else 100
 

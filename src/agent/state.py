@@ -65,7 +65,7 @@ class AgentState(TypedDict, total=False):
     final_plan: dict[str, Any]
     plan_status: Literal["in_progress", "complete", "needs_revision"]
 
-    # ── Reflexion (Objective 2 — for future extension) ────────────────────
+    # ── Reflexion (Objective 2: for future extension) ────────────────────
     reflexion_memory: list[str]
     evaluation_score: float
 
@@ -79,7 +79,7 @@ class AgentState(TypedDict, total=False):
 
     # ── PCA-MSE: Reject & Recalibrate Loop ──────────────────────────────
     recalibration_count: int                    # Number of recalibration cycles executed
-    max_recalibrations: int                     # Safety valve — max allowed loops (default 3)
+    max_recalibrations: int                     # Safety valve: max allowed loops (default 3)
     needs_recalibration: bool                   # Flag set by symbolic engine when violations found
     recalibration_history: list[dict[str, Any]] # Log of each recalibration attempt
 

@@ -20,9 +20,16 @@ seaborn>=0.13.0
 plotly>=5.18.0
 
 # Web Application
+# 1.38 is the floor for st.navigation / st.Page multipage routing.
 streamlit>=1.38.0
 fastapi>=0.109.0
 uvicorn>=0.25.0
+
+# NOTE: streamlit-local-storage was evaluated for client-side persistence and
+# rejected. Its LocalStorage.__init__ busy-waits on a browser component with no
+# timeout (`while st.session_state[key] is None: time.sleep(0.1)`), so a
+# component that never answers hangs the script thread indefinitely. Persistence
+# is implemented natively instead — see the note in src/app/session.py.
 
 # Utilities
 python-dotenv>=1.0.0
