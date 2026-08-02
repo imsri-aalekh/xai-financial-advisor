@@ -15,7 +15,13 @@ from __future__ import annotations
 import streamlit as st
 
 from src.app import runner, session, sidebar, ui
-from src.app.views import tab_compliance, tab_explain, tab_overview, tab_projections
+from src.app.views import (
+    tab_compliance,
+    tab_events,
+    tab_explain,
+    tab_overview,
+    tab_projections,
+)
 
 
 def render() -> None:
@@ -40,8 +46,9 @@ def render() -> None:
 
     # Projections sits second: after "am I on track", the next question is
     # "what does that look like over time", not "how was it computed".
-    overview, projections, whatif, explain, compliance = st.tabs(
-        ["Overview", "Projections", "What-if", "Explainability", "Compliance"]
+    overview, projections, whatif, events, explain, compliance = st.tabs(
+        ["Overview", "Projections", "What-if", "Market events",
+         "Explainability", "Compliance"]
     )
     with overview:
         # Feedback and the reasoning trace live here rather than under the tab
@@ -54,6 +61,8 @@ def render() -> None:
         tab_projections.render(result, profile)
     with whatif:
         tab_projections.render_whatif(result, profile)
+    with events:
+        tab_events.render(result, profile)
     with explain:
         tab_explain.render(result, profile)
     with compliance:

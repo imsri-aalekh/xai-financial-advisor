@@ -68,12 +68,13 @@ The system cascades a **Gradient Boosting Prediction Engine** into a **Symbolic 
 │  Adaptive literacy (1-5) │    │  Bias detection, SHA-256 integrity   │
 │  → Retail Investor UI    │    │  → Compliance Officer API            │
 └──────────────────────────┘    └──────────────────────────────────────┘
-            │                                     │
-            └──────────────┬──────────────────────┘
-                           ▼
+
+Invoked on demand from the interface, not a stage in the graph above:
+
 ┌─────────────────────────────────────────────────────────────────────┐
-│              MODULE 5: CONTINUOUS MONITORING AGENT                   │
-│  5 market event scenarios → Proactive explanations                  │
+│        MODULE 5: MARKET EVENT SIMULATOR (on demand)                 │
+│  5 scripted scenarios → portfolio exposure → proactive explanation  │
+│  Reads a generated portfolio; writes nothing back to the graph      │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -124,7 +125,7 @@ xai-financial-advisor/
 │   │   ├── counterfactual_explainer.py  # DiCE-style counterfactuals
 │   │   ├── educator.py       # Layer 1: The Educator (LLM + template)
 │   │   └── auditor.py        # Layer 2: The Auditor (audit trail)
-│   ├── monitoring/           # PCA-MSE Module 5
+│   ├── monitoring/           # PCA-MSE Module 5 (on-demand, not a graph node)
 │   │   └── event_simulator.py# Market event simulation
 │   ├── evaluation/           # Evaluation framework
 │   │   ├── metrics.py        # Compliance, recalibration, SHAP metrics

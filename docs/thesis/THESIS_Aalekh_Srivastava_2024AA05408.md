@@ -147,7 +147,7 @@ Based on the extensive review of current literature, several critical gaps remai
 
 3. **Lack of Dual-Layered Explanations:** Current systems target either the regulator or the user. PCA-MSE serves both simultaneously through dedicated Layer 1 (Educator) and Layer 2 (Auditor) outputs.
 
-4. **Static Explanations for Dynamic Markets:** Most robo-advisors provide static reasons. PCA-MSE's Module 5 (Continuous Monitoring Agent) generates proactive, event-driven explanations.
+4. **Static Explanations for Dynamic Markets:** Most robo-advisors provide static reasons. PCA-MSE's Module 5 (Market Event Simulator) generates proactive, event-driven explanations against scripted scenarios; see Section 3.6 for the limits of what is implemented.
 
 5. **No Autonomous Correction Loop:** No existing system autonomously corrects non-compliant ML predictions. PCA-MSE's Reject & Recalibrate loop fills this gap.
 
@@ -256,9 +256,16 @@ Generates a structured JSON audit trail containing:
 - Bias detection check results (the R-11 counterfactual audit verdict, Section 3.4)
 - SHA-256 integrity hash of the complete audit payload
 
-### 3.6 Module 5: Continuous Monitoring Agent
+### 3.6 Module 5: Market Event Simulator
 
-Simulates 5 market event scenarios (sector drops, interest rate hikes, geopolitical events, inflation spikes, currency fluctuations) and generates proactive explanations BEFORE portfolio actions are taken. Each explanation is adapted to the client's literacy level.
+Simulates 5 market event scenarios (sector drops, interest rate hikes, geopolitical events, inflation spikes, currency fluctuations), measures the client's exposure to the affected asset classes, and generates a proactive explanation BEFORE any portfolio action is taken. Each explanation is adapted to the client's literacy level, using the same 1-5 scale as the Educator (Section 3.5).
+
+**Scope, stated precisely.** Two limits on this module are worth setting out, because both bear on how the contribution should be read:
+
+1. *It is not a node in the agent graph.* `AgentState` reserves the fields `market_events` and `proactive_alerts` (`src/agent/state.py:87-88`) and `graph.py` initialises both to empty lists, but no node writes to them. The simulator is invoked on demand from the interface, against a plan the graph has already produced. The topology in Section 3.7 is therefore eight nodes, and does not include monitoring. Describing Module 5 as a stage in the pipeline would overstate what is implemented.
+2. *The events are scripted, not observed.* The five scenarios are fixed dictionaries in `src/monitoring/event_simulator.py`; there is no market data feed. This is a limitation of the prototype rather than of the approach, and is revisited in Sections 6.4 and 7.2.
+
+What the module does demonstrate is the inversion of explanation timing that motivates it: the client is told which of their holdings an event touches, and by how much, before any rebalancing is proposed, rather than being shown a changed portfolio afterwards and left to infer the reason.
 
 ### 3.7 LangGraph Orchestration
 

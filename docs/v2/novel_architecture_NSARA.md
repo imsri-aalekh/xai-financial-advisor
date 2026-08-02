@@ -21,7 +21,7 @@ The Literature Survey (25 papers, 2024–2026) identified **7 critical research 
 | **Gap 1** | **Expertise Mismatch**: XAI outputs (SHAP charts, feature weights) are designed for engineers, not retail investors | Layer 1 (The Educator) uses an LLM to translate symbolic logic decisions into personalized, plain-language financial advice |
 | **Gap 2** | **Single-Audience Explanations**: Systems serve either the regulator OR the user, never both | Dual-Layer architecture simultaneously produces educational advice (Layer 1) AND deterministic audit trails (Layer 2) from a single engine |
 | **Gap 3** | **Post-Hoc Limitations**: SHAP/LIME are bolt-on approximations unreliable under collinearity | The Symbolic Logic Layer provides **intrinsic, built-in explainability**: decisions are deterministic rules, not post-hoc approximations |
-| **Gap 4** | **Static Explanations for Dynamic Markets**: One-time justifications that don't adapt | The Continuous Monitoring Agent streams real-time narrative explanations tied to macroeconomic events as they unfold |
+| **Gap 4** | **Static Explanations for Dynamic Markets**: One-time justifications that don't adapt | The Market Event Simulator delivers proactive narrative explanations tied to macroeconomic events. Live streaming is the design target; the prototype scores scripted scenarios on demand |
 | **Gap 5** | **Explainability for Agentic Multi-Step AI**: No method to explain chains of autonomous decisions | Each step in the agentic workflow logs its own symbolic reasoning trace, creating a per-step audit trail rather than a single summary |
 | **Gap 6** | **The Accuracy-Explainability-Compliance Trilemma**: Optimizing all three simultaneously is unsolved | The Predictive & Compliant separation allows the neural layer to maximize accuracy while the symbolic layer independently guarantees compliance and explainability |
 | **Gap 7** | **Absence of Educational XAI**: No system uses explanations to improve user financial literacy over time | Layer 1 includes an Adaptive Literacy Module that tracks user comprehension and progressively deepens explanations |
@@ -72,13 +72,13 @@ PCA-MSE consists of **five interconnected modules**:
 2. **Neural Prediction Engine**: Deep learning model for market prediction and asset weight generation
 3. **Symbolic Logic Engine**: Rule-based constraint checker, regulatory compliance enforcer, and decision logger
 4. **Dual-Layer Explainability Module (Dx)**: Parallel explanation generation for two audiences
-5. **Continuous Monitoring Agent**: Real-time streaming explanation engine tied to market events
+5. **Continuous Monitoring Agent** (proposed; built as a Market Event Simulator): explanation engine tied to market events. The prototype evaluates five scripted scenarios on demand; real-time streaming remains future work
 
 ### 3.2 Architecture Diagram
 
 ![PCA-MSE Architecture Diagram](pca_mse_architecture.png)
 
-**Figure 1**: Complete architecture of the PCA-MSE system showing all 5 modules: from Data Ingestion through the Neural Prediction Engine and Symbolic Logic Engine (with its Reject & Recalibrate feedback loop), branching into the Dual-Layer Explainability Module (Layer 1: The Educator for retail investors, Layer 2: The Auditor for regulators), and the Continuous Monitoring Agent that provides real-time proactive explanations.
+**Figure 1**: Complete architecture of the PCA-MSE system showing all 5 modules: from Data Ingestion through the Neural Prediction Engine and Symbolic Logic Engine (with its Reject & Recalibrate feedback loop), branching into the Dual-Layer Explainability Module (Layer 1: The Educator for retail investors, Layer 2: The Auditor for regulators), and the Market Event Simulator that provides proactive explanations.
 
 ### 3.3 Module Descriptions
 
@@ -150,8 +150,11 @@ Key features:
 - **Regulation-Mapped**: Each log entry explicitly maps to the regulatory article it satisfies (EU AI Act Article 13, GDPR Article 22, MiFID II suitability).
 
 #### Module 5: Continuous Monitoring Agent
-Addressing Gap 4 (static explanations for dynamic markets):
-- **Real-Time Event Detection**: Monitors streaming market data and breaking news for events that materially affect the user's portfolio.
+Addressing Gap 4 (static explanations for dynamic markets).
+
+> **Implementation status.** This section describes the intended design. What is built is a *Market Event Simulator* (`src/monitoring/event_simulator.py`): five scripted scenarios, scored against a generated portfolio on demand from the interface. It is not a node in the agent graph, and there is no market data feed. The proactive-explanation mechanism below is implemented; the real-time detection that would feed it is not.
+
+- **Real-Time Event Detection** (proposed, not implemented): would monitor streaming market data and breaking news for events that materially affect the user's portfolio. The prototype substitutes a fixed scenario set.
 - **Proactive Explanation**: Instead of explaining *after* a rebalance, this module can push a notification *before*: *"Markets are reacting to the ECB rate decision. Your bond allocation may be affected. Here's what we're watching and what we might do."*
 - **Narrative Context**: Connects portfolio actions to real-world events the user has seen in the news, making explanations feel relevant rather than abstract.
 
@@ -168,7 +171,7 @@ The table below maps each PCA-MSE module to the specific papers from the Literat
 | Layer 1: The Educator | Paper 4 (Litty), Paper 23 (IJFMR) | Litty identifies the trust loop; IJFMR proposes educational XAI. We implement both with an LLM |
 | Layer 2: The Auditor | Paper 9 (Evite), Paper 10 (EU AI Act) | Evite identifies the trilemma; we resolve it architecturally with deterministic traces |
 | Adaptive Literacy Module | Paper 5 (Wilson), Paper 7 (Trust Calibration) | Wilson identifies 6 stakeholders; we serve them adaptively. Paper 7's cognitive forcing informs our adaptive depth |
-| Continuous Monitoring Agent | Gap 4 (no existing paper addresses this) | Entirely novel: no reviewed paper provides continuous, streaming explanations |
+| Market Event Simulator (proposed as a Continuous Monitoring Agent) | Gap 4 (no existing paper addresses this) | No reviewed paper provides proactive, pre-action explanations. The prototype implements that mechanism against scripted events; continuous streaming remains future work |
 | Counterfactual Bias Audit | Paper 13 (IJCAI 2024) | We embed counterfactual bias checks into every decision, not as a separate analysis |
 | Multi-Agent Approach | Paper 20 (HAD-Finance) | We adopt the multi-agent concept but constrain it with symbolic rules to reduce hallucinations |
 
